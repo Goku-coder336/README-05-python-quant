@@ -2,7 +2,7 @@ feature,area,priority,original,clone,notes
 Location picker (city/pincode modal),discovery,must,yes,partial,Trade: country + region + port picker
 Category grid on home,discovery,must,yes,yes,Trade: product categories by HS chapter
 Category listing page with result count,discovery,must,yes,yes,Trade: buyers list per HS code
-Filters: budget range,discovery,must,yes,no,Trade: annual import volume / order size
+Filters: budget range,discovery,must,yes,yes,Trade: annual import volume / order size
 Filters: vendor rating,discovery,should,yes,no,Trade: verification level + activity score
 Sort (price / rating),discovery,should,yes,no,Trade: last import date / volume / rating
 Filters locked until sign-in,discovery,must,yes,no,Trade: free browse; contacts and filters gated by plan

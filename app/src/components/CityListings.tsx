@@ -5,7 +5,7 @@ import { CategoryIcon } from "./Icon";
 import { ListingCard } from "./ListingCard";
 import { coversFor } from "@/lib/media";
 
-type SP = { intimate?: string; tradition?: string; for?: string };
+type SP = { intimate?: string; tradition?: string; for?: string; date?: string; max?: string };
 
 export async function CityListings({ countryCode, citySlug, categorySlug, sp }: { countryCode: string; citySlug: string; categorySlug?: string; sp: SP }) {
   const [ctry, city] = await Promise.all([getCountry(countryCode), getCity(countryCode, citySlug)]);
@@ -15,16 +15,21 @@ export async function CityListings({ countryCode, citySlug, categorySlug, sp }: 
   const allTrads = await traditions(); const allCats = await categories();
   const trad = allTrads.find(t => t.slug === sp.tradition);
   const intimate = sp.intimate === "1";
-  const items = await listings({ cityId: city.id, categoryId: cat?.id, intimate, traditionId: trad?.id });
+  const today = new Date().toISOString().slice(0, 10);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") && sp.date! >= today ? sp.date : undefined;
+  const maxN = Number(sp.max); const max = Number.isFinite(maxN) && maxN > 0 ? Math.round(maxN) : undefined;
+  const items = await listings({ cityId: city.id, categoryId: cat?.id, intimate, traditionId: trad?.id, maxPriceMinor: max ? max * 100 : undefined, freeOn: date });
   const covers = await coversFor(items.map(l => ({ kind: l.kind, id: l.item.id })));
   const base = `/${countryCode}/${citySlug}`;
   const here = cat ? `${base}/${cat.slug}` : base;
   const q = (next: Partial<SP>) => {
     const p = new URLSearchParams();
-    const merged = { intimate: sp.intimate, tradition: sp.tradition, for: sp.for, ...next };
+    const merged = { intimate: sp.intimate, tradition: sp.tradition, for: sp.for, date, max: max ? String(max) : undefined, ...next };
     if (merged.intimate === "1") p.set("intimate", "1");
     if (merged.tradition) p.set("tradition", merged.tradition);
     if (merged.for) p.set("for", merged.for);
+    if (merged.date) p.set("date", merged.date);
+    if (merged.max) p.set("max", merged.max);
     const s = p.toString(); return s ? `?${s}` : "";
   };
 
@@ -50,7 +55,16 @@ export async function CityListings({ countryCode, citySlug, categorySlug, sp }: 
         ))}
       </div>
 
-      <p className="mt-8 text-sm text-muted" aria-live="polite">{items.length} {items.length === 1 ? "result" : "results"}</p>
+      <form method="get" action={here} className="mt-4 flex flex-wrap items-end gap-3 text-sm" aria-label="Date and price">
+        {intimate && <input type="hidden" name="intimate" value="1" />}{trad && <input type="hidden" name="tradition" value={trad.slug} />}{sp.for && <input type="hidden" name="for" value={sp.for} />}
+        <label className="grid gap-1 font-medium">Free on<input type="date" name="date" min={today} defaultValue={date} className="input min-w-0 !py-2" /></label>
+        <label className="grid gap-1 font-medium">Up to ({ctry.currency})<input type="number" name="max" min={1} step={500} inputMode="numeric" defaultValue={max} placeholder="Any price" className="input w-36 !py-2" /></label>
+        <button className="btn-primary !py-2">Apply</button>
+        {(date || max) && <Link href={`${here}${q({ date: undefined, max: undefined })}`} className="underline">Clear date and price</Link>}
+      </form>
+      <p className="mt-6 text-xs text-muted">Price is per event for services and per day for rentals.{date && " Free on means no confirmed or requested booking and not blocked by the vendor."}</p>
+
+      <p className="mt-6 text-sm text-muted" aria-live="polite">{items.length} {items.length === 1 ? "result" : "results"}</p>
       {items.length === 0 ? (
         <div className="card mt-4 p-10 text-center">
           <h2 className="font-display text-2xl">Nothing here yet</h2>

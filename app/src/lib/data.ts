@@ -39,7 +39,7 @@ export type Listing =
   | { kind: "service"; item: Service; vendor: Vendor }
   | { kind: "equipment"; item: Equipment; vendor: Vendor };
 
-export async function listings(o: { cityId: string; categoryId?: string; intimate?: boolean; traditionId?: string }): Promise<Listing[]> {
+export async function listings(o: { cityId: string; categoryId?: string; intimate?: boolean; traditionId?: string; maxPriceMinor?: number; freeOn?: string }): Promise<Listing[]> {
   const vendors = await q<VendorRow>(`select ${VENDOR} from vendors v where $1 = any(v.serves_region_ids)`, [o.cityId]);
   const byId = new Map(vendors.map(v => [v.id, v]));
   const ids = vendors.map(v => v.id);
@@ -48,15 +48,20 @@ export async function listings(o: { cityId: string; categoryId?: string; intimat
     `select ${SERVICE} from services s where s.vendor_id = any($1) and s.status='live'
        and ($2::text is null or s.category_id = $2)
        and (not $3 or (s.max_guests is not null and s.max_guests <= 50) or 'intimate' = any(s.styles))
-       and ($4::text is null or $4 = any(s.tradition_ids) or 't-any' = any(s.tradition_ids))`,
-    [ids, o.categoryId ?? null, !!o.intimate, o.traditionId ?? null]);
+       and ($4::text is null or $4 = any(s.tradition_ids) or 't-any' = any(s.tradition_ids))
+       and ($5::bigint is null or s.price_minor <= $5)
+       and ($6::date is null or not exists (select 1 from vendor_day_holds h where h.vendor_id = s.vendor_id and h.period @> $6::date))`,
+    [ids, o.categoryId ?? null, !!o.intimate, o.traditionId ?? null, o.maxPriceMinor ?? null, o.freeOn ?? null]);
   const equipment = o.traditionId ? [] : await q<Equipment>(
-    `select ${EQUIP} from equipment e where e.vendor_id = any($1) and e.status='live' and ($2::text is null or e.category_id = $2)`, [ids, o.categoryId ?? null]);
+    `select ${EQUIP} from equipment e where e.vendor_id = any($1) and e.status='live' and ($2::text is null or e.category_id = $2)
+      and ($3::bigint is null or e.day_rate_minor <= $3)
+      and ($4::date is null or (select count(*) from unit_holds h where h.equipment_id = e.id and h.period @> $4::date) < e.units)`, [ids, o.categoryId ?? null, o.maxPriceMinor ?? null, o.freeOn ?? null]);
+  const blockedIds = o.freeOn ? new Set((await q<{ id: string }>(`select vendor_id as id from vendor_blocks where vendor_id = any($1) and period @> $2::date`, [ids, o.freeOn])).map(r => r.id)) : new Set<string>();
   const out: Listing[] = [
     ...services.map(item => ({ kind: "service" as const, item, vendor: byId.get(item.vendorId)! })),
     ...equipment.map(item => ({ kind: "equipment" as const, item, vendor: byId.get(item.vendorId)! })),
   ];
-  return out.sort((a, b) => Number(b.vendor.verification === "verified") - Number(a.vendor.verification === "verified") || b.vendor.ratingAvg - a.vendor.ratingAvg);
+  return out.filter(l => !blockedIds.has(l.vendor.id)).sort((a, b) => Number(b.vendor.verification === "verified") - Number(a.vendor.verification === "verified") || b.vendor.ratingAvg - a.vendor.ratingAvg);
 }
 
 export const vendorByHandle = (handle: string) => one<VendorRow>(`select ${VENDOR} from vendors v where handle = $1`, [handle]);
