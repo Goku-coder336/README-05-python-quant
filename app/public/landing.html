@@ -252,6 +252,9 @@ footer{padding:48px 0 64px}
   .reveal,.pc{opacity:1!important}
   .hz{height:auto}.hz .pin{position:static;height:auto;padding:96px 0}.rail{overflow-x:auto;transform:none!important}
 }
+@media (max-width:767px){
+  .hz{height:auto}.hz .pin{position:static;height:auto;padding:72px 0}.rail{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important}.rail>*{scroll-snap-align:start}
+}
 </style>
 </head>
 <body>
@@ -359,7 +362,7 @@ footer{padding:48px 0 64px}
       <span class="stamp" id="stamp">All booked</span>
       <div class="plan-head"><div><p class="k">Kerala Hindu wedding · Kochi</p><p class="nm">Meera and Arjun, 45 guests</p></div><span class="cdn">48 days to go</span></div>
       <div class="budget" aria-hidden="true"><i id="b1" style="width:30%;background:var(--plum)"></i><i id="b2" style="width:16%;background:var(--gold)"></i><i id="b3" style="width:10%;background:var(--kumkum)"></i></div>
-      <p class="muted" style="font-size:12px"><span id="spent">₹0</span> of ₹4,50,000 planned</p>
+      <p class="muted" style="font-size:12px"><span id="spent">₹0</span> booked of a ₹4,50,000 budget</p>
       <ul class="items" id="items">
         <li class="item"><span class="ic"><i class="ph ph-flower-lotus"></i></span><span class="g">Mandapam and jasmine decor<br><small>Nilavilakku included</small></span><span class="st">Booking</span></li>
         <li class="item"><span class="ic"><i class="ph ph-paint-brush"></i></span><span class="g">Bridal makeup<br><small>Kasavu saree draping</small></span><span class="st">Booking</span></li>
@@ -404,10 +407,10 @@ footer{padding:48px 0 64px}
       <p class="muted" style="font-size:18px;line-height:28px">Day rates, live availability and refundable deposits. Photos at handover and return protect both sides.</p>
     </div>
     <div class="tickets reveal">
-      <article class="tk"><i class="ph ph-speaker-hifi"></i><h3>Compact PA kit</h3><p class="muted" style="font-size:14px">For up to 80 guests</p><div class="cut"><span>Day rate</span><span class="tbd">{{price}}</span></div></article>
-      <article class="tk"><i class="ph ph-lightbulb-filament"></i><h3>Stage wash lights</h3><p class="muted" style="font-size:14px">Set of 8, warm white</p><div class="cut"><span>Day rate</span><span class="tbd">{{price}}</span></div></article>
-      <article class="tk"><i class="ph ph-lightning"></i><h3>Silent generator</h3><p class="muted" style="font-size:14px">Delivery available</p><div class="cut"><span>Day rate</span><span class="tbd">{{price}}</span></div></article>
-      <article class="tk"><i class="ph ph-monitor"></i><h3>LED wall</h3><p class="muted" style="font-size:14px">With operator</p><div class="cut"><span>Day rate</span><span class="tbd">{{price}}</span></div></article>
+      <article class="tk"><i class="ph ph-speaker-hifi"></i><h3>Compact PA kit</h3><p class="muted" style="font-size:14px">For up to 80 guests</p><div class="cut"><span>Example day rate</span><span class="tbd">from ₹4,500</span></div></article>
+      <article class="tk"><i class="ph ph-lightbulb-filament"></i><h3>Stage wash lights</h3><p class="muted" style="font-size:14px">Set of 8, warm white</p><div class="cut"><span>Example day rate</span><span class="tbd">from ₹3,500</span></div></article>
+      <article class="tk"><i class="ph ph-lightning"></i><h3>Silent generator</h3><p class="muted" style="font-size:14px">Delivery available</p><div class="cut"><span>Example day rate</span><span class="tbd">from ₹6,000</span></div></article>
+      <article class="tk"><i class="ph ph-monitor"></i><h3>LED wall</h3><p class="muted" style="font-size:14px">With operator</p><div class="cut"><span>Example day rate</span><span class="tbd">from ₹15,000</span></div></article>
     </div>
   </div>
 </section>
@@ -484,7 +487,7 @@ const hz=document.querySelector('.hz'), rail=document.getElementById('rail');
 let ticking=false;
 function onScroll(){
   nav.classList.toggle('scrolled', scrollY>20);
-  if(!reduce){
+  if(!reduce && innerWidth>=768){
     const r=hz.getBoundingClientRect(), total=hz.offsetHeight-innerHeight;
     const p=Math.min(1,Math.max(0,-r.top/total));
     const dist=rail.scrollWidth-innerWidth;

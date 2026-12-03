@@ -6,7 +6,7 @@
 -- traditions, vendor categories, event types and their checklists).
 -- Does NOT add sample vendors or bookings.
 -- Runs in one transaction: if any part fails, nothing is kept.
--- Built from: 001_init.sql, 001a_base_data.sql, 002_planner.sql, 003_admin.sql, 004_media.sql, 005_notifications.sql, 006_all_events.sql, 007_reviews.sql, 008_availability.sql
+-- Built from: 001_init.sql, 001a_base_data.sql, 002_planner.sql, 003_admin.sql, 004_media.sql, 005_notifications.sql, 006_all_events.sql, 007_reviews.sql, 008_availability.sql, 009_cars_live_art.sql
 -- =====================================================================
 begin;
 
@@ -527,8 +527,15 @@ create table vendor_blocks (
 );
 create index on vendor_blocks using gist (vendor_id, period);
 
+-- ---------- 009_cars_live_art.sql ----------
+-- Cars are for every event, not only weddings; live art is a new entertainment category.
+update categories set name = 'Travel and cars' where id = 'k-car';
+insert into categories (id, slug, name, kind, icon) values
+  ('k-liveart', 'live-art', 'Live art and caricatures', 'service', 'PaintBrushBroad')
+on conflict (id) do nothing;
+
 -- ---------- record applied migrations, so `npm run db:migrate` skips them later ----------
-insert into schema_migrations (name) values ('001_init.sql'), ('001a_base_data.sql'), ('002_planner.sql'), ('003_admin.sql'), ('004_media.sql'), ('005_notifications.sql'), ('006_all_events.sql'), ('007_reviews.sql'), ('008_availability.sql') on conflict do nothing;
+insert into schema_migrations (name) values ('001_init.sql'), ('001a_base_data.sql'), ('002_planner.sql'), ('003_admin.sql'), ('004_media.sql'), ('005_notifications.sql'), ('006_all_events.sql'), ('007_reviews.sql'), ('008_availability.sql'), ('009_cars_live_art.sql') on conflict do nothing;
 
 -- ---------- security on Supabase ----------
 -- Utsella's server talks to the database directly. Supabase's public Data API must not
