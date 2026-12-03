@@ -133,3 +133,29 @@ export async function itemContext(eventItemId: string, userId: string) {
     `select i.id as "itemId", i.label, e.id as "eventId", e.title as "eventTitle", e.event_date as "eventDate"
      from event_items i join events e on e.id = i.event_id where i.id = $1 and e.owner_id = $2`, [eventItemId, userId]);
 }
+
+export type CompareRow = { itemKind: "service" | "equipment"; itemId: string; title: string; vendor: string; handle: string; verified: boolean;
+  ratingAvg: number; ratingCount: number; priceMinor: number; priceUnit: string; currency: string; advancePct: number | null; depositMinor: number;
+  maxGuests: number | null; units: number | null; free: boolean | null };
+
+/** Every shortlisted option for one checklist item, with what a customer weighs: price, trust, and whether it is free on the event date. */
+export async function compareFor(eventItemId: string, userId: string) {
+  const head = await one<{ label: string; eventId: string; eventTitle: string; eventDate: string | null; guests: number | null; status: string }>(
+    `select i.label, e.id as "eventId", e.title as "eventTitle", to_char(e.event_date,'YYYY-MM-DD') as "eventDate", e.guest_count as guests, i.status
+     from event_items i join events e on e.id = i.event_id where i.id = $1 and e.owner_id = $2`, [eventItemId, userId]);
+  if (!head) return null;
+  const rows = await q<CompareRow>(`select s.item_kind as "itemKind", s.item_id as "itemId", coalesce(sv.title, eq.title) as title,
+      v.business_name as vendor, v.handle, v.verification = 'verified' as verified, v.rating_avg::float as "ratingAvg", v.rating_count as "ratingCount",
+      coalesce(sv.price_minor, eq.day_rate_minor)::int as "priceMinor", coalesce(sv.price_unit, 'day') as "priceUnit", coalesce(sv.currency, eq.currency) as currency,
+      sv.advance_pct as "advancePct", coalesce(eq.deposit_minor, 0)::int as "depositMinor", sv.max_guests as "maxGuests", eq.units,
+      case when $2::date is null then null
+        when exists (select 1 from vendor_blocks b where b.vendor_id = v.id and b.period @> $2::date) then false
+        when s.item_kind = 'service' then not exists (select 1 from vendor_day_holds h where h.vendor_id = v.id and h.period @> $2::date)
+        else (select count(*) from unit_holds h where h.equipment_id = eq.id and h.period @> $2::date) < eq.units end as free
+    from shortlist s
+    left join services sv on s.item_kind = 'service' and sv.id = s.item_id
+    left join equipment eq on s.item_kind = 'equipment' and eq.id = s.item_id
+    join vendors v on v.id = coalesce(sv.vendor_id, eq.vendor_id)
+    where s.event_item_id = $1 order by coalesce(sv.price_minor, eq.day_rate_minor)`, [eventItemId, head.eventDate]);
+  return { ...head, rows };
+}
