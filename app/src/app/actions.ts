@@ -265,3 +265,18 @@ export async function removeBlockAction(f: FormData) {
   const user = await currentUser(); if (!user) redirect("/signin");
   await data.removeBlock(user.id, Number(f.get("blockId"))); revalidatePath(`/vendor/${String(f.get("handle"))}`);
 }
+
+// ---------- gear handover and return photos ----------
+export async function uploadEvidenceAction(_: PhotoState, f: FormData): Promise<PhotoState> {
+  const user = await currentUser(); if (!user) return { error: "Your session ended. Sign in again." };
+  if (await limited("upload", 60, 3600_000)) return { error: "Too many uploads. Try again later." };
+  const stage = z.enum(["handover", "return"]).safeParse(f.get("stage")); if (!stage.success) return { error: "Something went wrong." };
+  const files = f.getAll("photos").filter((x): x is File => x instanceof File && x.size > 0);
+  if (!files.length) return { error: "Choose at least one photo." };
+  if (files.length > 6) return { error: "Upload up to 6 photos at a time." };
+  const bookingId = String(f.get("bookingId"));
+  const r = await media.uploadEvidence(user.id, bookingId, stage.data, files);
+  revalidatePath(`/bookings/${bookingId}`);
+  if (!r.added) return { error: r.errors.join(" ") || "No photos were added." };
+  return { ok: `${r.added} photo${r.added === 1 ? "" : "s"} added.${r.errors.length ? " " + r.errors.join(" ") : ""}` };
+}
