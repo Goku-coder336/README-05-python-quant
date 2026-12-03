@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState, useEffect, useRef } from "react";
+import { STYLES } from "@/lib/format";
 import { addListing, type FormState } from "@/app/actions";
 
 type Cat = { id: string; name: string; kind: "service" | "equipment" };
@@ -31,9 +32,11 @@ export function AddListingForm({ handle, categories, currency }: { handle: strin
           <div><label className="label" htmlFor="units">How many units?</label><input className="input" id="units" name="units" type="number" min="1" max="50" defaultValue={1} /></div>
           <label className="flex h-12 items-center gap-2 text-sm"><input type="checkbox" name="needsOperator" className="h-4 w-4 accent-[var(--brown)]" />Comes with a technician</label>
         </div>
-      ) : (
+      ) : (<>
+        <fieldset><legend className="label">Style <span className="font-normal text-muted">(up to 4, helps customers find you)</span></legend>
+          <div className="mt-1 flex flex-wrap gap-2">{Object.entries(STYLES).map(([k, v]) => <label key={k} className="chip cursor-pointer has-[:checked]:bg-latte has-[:checked]:text-brown has-[:focus-visible]:outline has-[:focus-visible]:outline-2"><input type="checkbox" name="styles" value={k} className="sr-only" />{v}</label>)}</div></fieldset>
         <div><label className="label" htmlFor="included">What is included <span className="font-normal text-muted">(comma separated)</span></label><input className="input" id="included" name="included" placeholder="Trial session, hair styling, draping" /></div>
-      )}
+      </>)}
       {state.error && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 text-sm text-danger">{state.error}</p>}
       {done && <p role="status" className="rounded-2xl bg-sage px-4 py-3 text-sm text-success">Listing published. It now shows in your city.</p>}
       <button className="btn-primary" disabled={pending}>{pending ? "Publishing…" : "Publish listing"}</button>

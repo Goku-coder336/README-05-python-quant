@@ -9,6 +9,7 @@ import { notifyBooking, notifyReview } from "@/lib/notify";
 import * as reviews from "@/lib/reviews";
 import { currentUser, deleteAccount, requestCode, signOut, verifyCode } from "@/lib/auth";
 import { limited } from "@/lib/ratelimit";
+import { isStyle } from "@/lib/format";
 
 export type FormState = { error?: string; fields?: Record<string, string>; step?: "code"; ok?: boolean };
 
@@ -107,7 +108,7 @@ export async function addListing(_: FormState, f: FormData): Promise<FormState> 
   const price = Math.round(p.data.price * 100);
   if (cat.kind === "service") {
     const max = typeof p.data.maxGuests === "number" ? p.data.maxGuests : null;
-    await data.addService(vendor.id, user.id, { categoryId: cat.id, title: p.data.title, description: p.data.description, included: p.data.included.split(",").map(s => s.trim()).filter(Boolean).slice(0, 20), priceMinor: price, priceUnit: "event", minGuests: null, maxGuests: max, advancePct: 30, styles: max && max <= 50 ? ["intimate"] : [], traditionIds: vendor.traditionIds });
+    await data.addService(vendor.id, user.id, { categoryId: cat.id, title: p.data.title, description: p.data.description, included: p.data.included.split(",").map(s => s.trim()).filter(Boolean).slice(0, 20), priceMinor: price, priceUnit: "event", minGuests: null, maxGuests: max, advancePct: 30, styles: [...f.getAll("styles").map(String).filter(isStyle).slice(0, 4), ...(max && max <= 50 ? ["intimate"] : [])], traditionIds: vendor.traditionIds });
   } else {
     await data.addEquipment(vendor.id, user.id, { categoryId: cat.id, title: p.data.title, description: p.data.description, specs: {}, dayRateMinor: price, depositMinor: Math.round(p.data.deposit * 100), needsOperator: f.get("needsOperator") === "on", units: p.data.units });
   }

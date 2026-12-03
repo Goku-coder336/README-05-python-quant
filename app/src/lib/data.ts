@@ -39,7 +39,7 @@ export type Listing =
   | { kind: "service"; item: Service; vendor: Vendor }
   | { kind: "equipment"; item: Equipment; vendor: Vendor };
 
-export async function listings(o: { cityId: string; categoryId?: string; intimate?: boolean; traditionId?: string; maxPriceMinor?: number; freeOn?: string }): Promise<Listing[]> {
+export async function listings(o: { cityId: string; categoryId?: string; intimate?: boolean; traditionId?: string; maxPriceMinor?: number; freeOn?: string; style?: string }): Promise<Listing[]> {
   const vendors = await q<VendorRow>(`select ${VENDOR} from vendors v where $1 = any(v.serves_region_ids)`, [o.cityId]);
   const byId = new Map(vendors.map(v => [v.id, v]));
   const ids = vendors.map(v => v.id);
@@ -50,9 +50,10 @@ export async function listings(o: { cityId: string; categoryId?: string; intimat
        and (not $3 or (s.max_guests is not null and s.max_guests <= 50) or 'intimate' = any(s.styles))
        and ($4::text is null or $4 = any(s.tradition_ids) or 't-any' = any(s.tradition_ids))
        and ($5::bigint is null or s.price_minor <= $5)
+       and ($7::text is null or $7 = any(s.styles))
        and ($6::date is null or not exists (select 1 from vendor_day_holds h where h.vendor_id = s.vendor_id and h.period @> $6::date))`,
-    [ids, o.categoryId ?? null, !!o.intimate, o.traditionId ?? null, o.maxPriceMinor ?? null, o.freeOn ?? null]);
-  const equipment = o.traditionId ? [] : await q<Equipment>(
+    [ids, o.categoryId ?? null, !!o.intimate, o.traditionId ?? null, o.maxPriceMinor ?? null, o.freeOn ?? null, o.style ?? null]);
+  const equipment = o.traditionId || o.style ? [] : await q<Equipment>(
     `select ${EQUIP} from equipment e where e.vendor_id = any($1) and e.status='live' and ($2::text is null or e.category_id = $2)
       and ($3::bigint is null or e.day_rate_minor <= $3)
       and ($4::date is null or (select count(*) from unit_holds h where h.equipment_id = e.id and h.period @> $4::date) < e.units)`, [ids, o.categoryId ?? null, o.maxPriceMinor ?? null, o.freeOn ?? null]);
