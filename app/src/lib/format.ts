@@ -14,3 +14,11 @@ export const unitLabel = { event: "per event", day: "per day", hour: "per hour",
 export const STYLES = { traditional: "Traditional", modern: "Modern", candid: "Candid", cinematic: "Cinematic", minimal: "Minimal", luxury: "Luxury", nature: "Outdoor and nature", colourful: "Fun and colourful" } as const;
 export type StyleKey = keyof typeof STYLES;
 export const isStyle = (s: string): s is StyleKey => s in STYLES;
+
+/** Plain-words handover line for gear: collect, delivered (fee or free), or either. */
+export function handoverText(handover: "pickup" | "delivery" | "both", feeMinor: number, currency: string) {
+  const fee = feeMinor > 0 ? `delivery ${money(feeMinor, currency)}` : "free delivery";
+  if (handover === "delivery") return `Delivered by the owner (${fee})`;
+  if (handover === "both") return `Collect or delivery (${fee})`;
+  return "Collect from the owner";
+}

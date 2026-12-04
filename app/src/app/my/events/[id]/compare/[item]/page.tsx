@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { compareFor, type CompareRow } from "@/lib/planner";
 import { coversFor } from "@/lib/media";
-import { money, niceDate } from "@/lib/format";
+import { money, niceDate, handoverText } from "@/lib/format";
 import { CheckCircle, SealCheck, XCircle } from "@phosphor-icons/react/dist/ssr";
 
 export const metadata = { title: "Compare options" };
@@ -21,6 +21,7 @@ export default async function Compare({ params }: { params: Promise<{ id: string
     [c.eventDate ? `Free on ${niceDate(c.eventDate)}` : "Free on your date", r => r.free === null ? <span className="text-muted">Add a date to your event to check</span> : r.free ? <span className="flex items-center gap-1 text-success"><CheckCircle size={18} weight="fill" aria-hidden />Free</span> : <span className="flex items-center gap-1 text-danger"><XCircle size={18} weight="fill" aria-hidden />Not free</span>],
     ["Advance to confirm", r => r.itemKind === "service" && r.advancePct !== null ? `${r.advancePct}% (${money(Math.round(r.priceMinor * r.advancePct / 100), r.currency)})` : <span className="text-muted">Agreed with the owner</span>],
     ["Refundable deposit", r => r.itemKind === "equipment" ? (r.depositMinor ? money(r.depositMinor, r.currency) : "None") : <span className="text-muted">Not needed</span>],
+    ["Delivery and setup", r => r.itemKind === "equipment" && r.handover ? <>{handoverText(r.handover, r.deliveryFeeMinor, r.currency)}{r.setupIncluded && <span className="block">Set up at the venue</span>}</> : <span className="text-muted">Not applicable</span>],
     ["Guests", r => r.maxGuests ? <>Up to {r.maxGuests}{c.guests && c.guests > r.maxGuests && <span className="block text-danger">Your event has {c.guests}</span>}</> : <span className="text-muted">Not stated</span>],
     ["Rating", r => r.ratingCount ? `${r.ratingAvg.toFixed(1)} of 5 (${r.ratingCount} review${r.ratingCount === 1 ? "" : "s"})` : <span className="text-muted">No reviews yet</span>],
     ["Verified by Utsella", r => r.verified ? <span className="flex items-center gap-1 text-success"><SealCheck size={18} weight="fill" aria-hidden />Yes</span> : <span className="text-muted">Not yet</span>],

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldCheck, Wrench } from "@phosphor-icons/react/dist/ssr";
+import { ShieldCheck, Truck, Wrench } from "@phosphor-icons/react/dist/ssr";
 import { categories, equipmentItem, region, vendorById } from "@/lib/data";
-import { money } from "@/lib/format";
+import { money, handoverText } from "@/lib/format";
 import { BookForm } from "@/components/BookForm";
 import { SaveToEvent } from "@/components/SaveToEvent";
 import { Gallery } from "@/components/Gallery";
@@ -29,6 +29,7 @@ export default async function EquipmentPage({ params, searchParams }: { params: 
         {Object.keys(e.specs).length > 0 && <dl className="mt-8 grid grid-cols-2 gap-3">{Object.entries(e.specs).map(([k, val]) => <div key={k} className="card p-4"><dt className="text-xs text-muted">{k}</dt><dd className="font-medium">{val}</dd></div>)}</dl>}
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <p className="card flex gap-3 p-4 text-sm"><ShieldCheck size={22} className="shrink-0 text-brown" aria-hidden />Deposit of {money(e.depositMinor, e.currency)} is held, then released after the gear is returned and checked.</p>
+          <p className="card flex gap-3 p-4 text-sm"><Truck size={22} className="shrink-0 text-brown" aria-hidden /><span><span className="block font-medium">Handover</span>{handoverText(e.handover, e.deliveryFeeMinor, e.currency)}{e.setupIncluded && <span className="block">Set up at the venue</span>}</span></p>
           {e.needsOperator && <p className="card flex gap-3 p-4 text-sm"><Wrench size={22} className="shrink-0 text-brown" aria-hidden />Comes with a technician who sets up and runs it.</p>}
         </div>
         <section className="mt-12" aria-labelledby="lr"><h2 id="lr" className="font-display text-2xl">Reviews of this rental</h2><ReviewList reviews={await listingReviews(e.id)} vendorName={v.businessName} empty="No reviews for this one yet." /></section>

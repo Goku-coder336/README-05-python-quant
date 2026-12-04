@@ -15,7 +15,8 @@ const SERVICE = `s.id, s.vendor_id as "vendorId", s.category_id as "categoryId",
   s.currency, s.price_unit as "priceUnit", s.min_guests as "minGuests", s.max_guests as "maxGuests", s.advance_pct as "advancePct",
   s.styles, s.tradition_ids as "traditionIds", s.status`;
 const EQUIP = `e.id, e.vendor_id as "vendorId", e.category_id as "categoryId", e.title, e.description, e.specs, e.day_rate_minor as "dayRateMinor",
-  e.deposit_minor as "depositMinor", e.currency, e.needs_operator as "needsOperator", e.units, e.status`;
+  e.deposit_minor as "depositMinor", e.currency, e.needs_operator as "needsOperator", e.units, e.status,
+  e.handover, e.delivery_fee_minor::int as "deliveryFeeMinor", e.setup_included as "setupIncluded"`;
 const BOOKING = `id, vendor_id as "vendorId", item_kind as "itemKind", item_id as "itemId", item_title as "itemTitle", customer_name as "customerName",
   customer_phone as "customerPhone", note, starts_on as "startsOn", ends_on as "endsOn", unit_index as "unitIndex", subtotal_minor as "subtotalMinor",
   tax_minor as "taxMinor", deposit_minor as "depositMinor", currency, status, created_at as "createdAt"`;
@@ -223,9 +224,9 @@ export async function addService(vendorId: string, userId: string, i: Omit<Servi
 
 export async function addEquipment(vendorId: string, userId: string, i: Omit<Equipment, "id" | "vendorId" | "status" | "currency">) {
   const own = await ownedVendorCurrency(vendorId, userId); if (!own) return null;
-  return one(`insert into equipment (vendor_id,category_id,title,description,specs,day_rate_minor,deposit_minor,currency,needs_operator,units)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
-    [vendorId, i.categoryId, i.title, i.description, i.specs, i.dayRateMinor, i.depositMinor, own.currency, i.needsOperator, i.units]);
+  return one(`insert into equipment (vendor_id,category_id,title,description,specs,day_rate_minor,deposit_minor,currency,needs_operator,units,handover,delivery_fee_minor,setup_included)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning id`,
+    [vendorId, i.categoryId, i.title, i.description, i.specs, i.dayRateMinor, i.depositMinor, own.currency, i.needsOperator, i.units, i.handover, i.deliveryFeeMinor, i.setupIncluded]);
 }
 
 // ---------- waitlist ----------

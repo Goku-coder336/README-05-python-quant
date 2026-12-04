@@ -94,6 +94,8 @@ const ListingInput = z.object({
   maxGuests: z.union([z.literal(""), z.coerce.number().int().min(1).max(100000)]).optional(),
   units: z.coerce.number().int().min(1).max(50).optional().default(1),
   included: z.string().max(500).optional().default(""),
+  handover: z.enum(["pickup", "delivery", "both"]).optional().default("pickup"),
+  deliveryFee: z.coerce.number().min(0, "Delivery fee cannot be negative.").max(100_000_000).optional().default(0),
 });
 
 export async function addListing(_: FormState, f: FormData): Promise<FormState> {
@@ -110,7 +112,7 @@ export async function addListing(_: FormState, f: FormData): Promise<FormState> 
     const max = typeof p.data.maxGuests === "number" ? p.data.maxGuests : null;
     await data.addService(vendor.id, user.id, { categoryId: cat.id, title: p.data.title, description: p.data.description, included: p.data.included.split(",").map(s => s.trim()).filter(Boolean).slice(0, 20), priceMinor: price, priceUnit: "event", minGuests: null, maxGuests: max, advancePct: 30, styles: [...f.getAll("styles").map(String).filter(isStyle).slice(0, 4), ...(max && max <= 50 ? ["intimate"] : [])], traditionIds: vendor.traditionIds });
   } else {
-    await data.addEquipment(vendor.id, user.id, { categoryId: cat.id, title: p.data.title, description: p.data.description, specs: {}, dayRateMinor: price, depositMinor: Math.round(p.data.deposit * 100), needsOperator: f.get("needsOperator") === "on", units: p.data.units });
+    await data.addEquipment(vendor.id, user.id, { categoryId: cat.id, title: p.data.title, description: p.data.description, specs: {}, dayRateMinor: price, depositMinor: Math.round(p.data.deposit * 100), needsOperator: f.get("needsOperator") === "on", units: p.data.units, handover: p.data.handover, deliveryFeeMinor: p.data.handover === "pickup" ? 0 : Math.round(p.data.deliveryFee * 100), setupIncluded: f.get("setupIncluded") === "on" });
   }
   revalidatePath(`/vendor/${vendor.handle}`);
   return { ok: true, fields: {} };

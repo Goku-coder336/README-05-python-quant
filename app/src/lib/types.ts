@@ -19,6 +19,7 @@ export type Service = {
 export type Equipment = {
   id: string; vendorId: string; categoryId: string; title: string; description: string; specs: Record<string, string>;
   dayRateMinor: number; depositMinor: number; currency: string; needsOperator: boolean; units: number; status: "draft" | "live";
+  handover: "pickup" | "delivery" | "both"; deliveryFeeMinor: number; setupIncluded: boolean;
 };
 
 export type BookingStatus = "requested" | "accepted" | "declined" | "cancelled" | "completed";

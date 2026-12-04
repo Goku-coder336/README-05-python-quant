@@ -6,7 +6,7 @@
 -- traditions, vendor categories, event types and their checklists).
 -- Does NOT add sample vendors or bookings.
 -- Runs in one transaction: if any part fails, nothing is kept.
--- Built from: 001_init.sql, 001a_base_data.sql, 002_planner.sql, 003_admin.sql, 004_media.sql, 005_notifications.sql, 006_all_events.sql, 007_reviews.sql, 008_availability.sql, 009_cars_live_art.sql, 010_handover_photos.sql
+-- Built from: 001_init.sql, 001a_base_data.sql, 002_planner.sql, 003_admin.sql, 004_media.sql, 005_notifications.sql, 006_all_events.sql, 007_reviews.sql, 008_availability.sql, 009_cars_live_art.sql, 010_handover_photos.sql, 011_gear_delivery.sql
 -- =====================================================================
 begin;
 
@@ -541,8 +541,14 @@ alter table media drop constraint media_owner_kind_check;
 alter table media add constraint media_owner_kind_check check (owner_kind in ('vendor','service','equipment','handover','return'));
 alter table media add column uploaded_by uuid references users(id) on delete set null;
 
+-- ---------- 011_gear_delivery.sql ----------
+alter table equipment
+  add column handover text not null default 'pickup' check (handover in ('pickup','delivery','both')),
+  add column delivery_fee_minor bigint not null default 0 check (delivery_fee_minor >= 0),
+  add column setup_included boolean not null default false;
+
 -- ---------- record applied migrations, so `npm run db:migrate` skips them later ----------
-insert into schema_migrations (name) values ('001_init.sql'), ('001a_base_data.sql'), ('002_planner.sql'), ('003_admin.sql'), ('004_media.sql'), ('005_notifications.sql'), ('006_all_events.sql'), ('007_reviews.sql'), ('008_availability.sql'), ('009_cars_live_art.sql'), ('010_handover_photos.sql') on conflict do nothing;
+insert into schema_migrations (name) values ('001_init.sql'), ('001a_base_data.sql'), ('002_planner.sql'), ('003_admin.sql'), ('004_media.sql'), ('005_notifications.sql'), ('006_all_events.sql'), ('007_reviews.sql'), ('008_availability.sql'), ('009_cars_live_art.sql'), ('010_handover_photos.sql'), ('011_gear_delivery.sql') on conflict do nothing;
 
 -- ---------- security on Supabase ----------
 -- Utsella's server talks to the database directly. Supabase's public Data API must not

@@ -136,7 +136,8 @@ export async function itemContext(eventItemId: string, userId: string) {
 
 export type CompareRow = { itemKind: "service" | "equipment"; itemId: string; title: string; vendor: string; handle: string; verified: boolean;
   ratingAvg: number; ratingCount: number; priceMinor: number; priceUnit: string; currency: string; advancePct: number | null; depositMinor: number;
-  maxGuests: number | null; units: number | null; free: boolean | null };
+  maxGuests: number | null; units: number | null; free: boolean | null;
+  handover: "pickup" | "delivery" | "both" | null; deliveryFeeMinor: number; setupIncluded: boolean };
 
 /** Every shortlisted option for one checklist item, with what a customer weighs: price, trust, and whether it is free on the event date. */
 export async function compareFor(eventItemId: string, userId: string) {
@@ -147,7 +148,7 @@ export async function compareFor(eventItemId: string, userId: string) {
   const rows = await q<CompareRow>(`select s.item_kind as "itemKind", s.item_id as "itemId", coalesce(sv.title, eq.title) as title,
       v.business_name as vendor, v.handle, v.verification = 'verified' as verified, v.rating_avg::float as "ratingAvg", v.rating_count as "ratingCount",
       coalesce(sv.price_minor, eq.day_rate_minor)::int as "priceMinor", coalesce(sv.price_unit, 'day') as "priceUnit", coalesce(sv.currency, eq.currency) as currency,
-      sv.advance_pct as "advancePct", coalesce(eq.deposit_minor, 0)::int as "depositMinor", sv.max_guests as "maxGuests", eq.units,
+      sv.advance_pct as "advancePct", coalesce(eq.deposit_minor, 0)::int as "depositMinor", sv.max_guests as "maxGuests", eq.units, eq.handover, coalesce(eq.delivery_fee_minor, 0)::int as "deliveryFeeMinor", coalesce(eq.setup_included, false) as "setupIncluded",
       case when $2::date is null then null
         when exists (select 1 from vendor_blocks b where b.vendor_id = v.id and b.period @> $2::date) then false
         when s.item_kind = 'service' then not exists (select 1 from vendor_day_holds h where h.vendor_id = v.id and h.period @> $2::date)

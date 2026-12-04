@@ -32,6 +32,14 @@ export function AddListingForm({ handle, categories, currency }: { handle: strin
           <div><label className="label" htmlFor="units">How many units?</label><input className="input" id="units" name="units" type="number" min="1" max="50" defaultValue={1} /></div>
           <label className="flex h-12 items-center gap-2 text-sm"><input type="checkbox" name="needsOperator" className="h-4 w-4 accent-[var(--brown)]" />Comes with a technician</label>
         </div>
+      ) : null}
+      {kind === "equipment" ? (
+        <div className="grid gap-3">
+          <div><label className="label" htmlFor="handover">How the customer gets it</label>
+            <select className="input" id="handover" name="handover" defaultValue="pickup"><option value="pickup">Customer collects</option><option value="delivery">We deliver</option><option value="both">Either</option></select></div>
+          <div><label className="label" htmlFor="deliveryFee">Delivery fee ({currency}) <span className="font-normal text-muted">(0 for free delivery)</span></label><input className="input" id="deliveryFee" name="deliveryFee" type="number" min="0" inputMode="decimal" defaultValue={0} /></div>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="setupIncluded" className="h-4 w-4 accent-[var(--brown)]" />We set it up at the venue</label>
+        </div>
       ) : (<>
         <fieldset><legend className="label">Style <span className="font-normal text-muted">(up to 4, helps customers find you)</span></legend>
           <div className="mt-1 flex flex-wrap gap-2">{Object.entries(STYLES).map(([k, v]) => <label key={k} className="chip cursor-pointer has-[:checked]:bg-latte has-[:checked]:text-brown has-[:focus-visible]:outline has-[:focus-visible]:outline-2"><input type="checkbox" name="styles" value={k} className="sr-only" />{v}</label>)}</div></fieldset>
