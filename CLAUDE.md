@@ -23,5 +23,14 @@ If the database user is missing: `su postgres -c "psql -c \"create user ut with 
 - Notification job: `curl -H 'Authorization: Bearer localtest' localhost:3000/api/jobs/notifications`.
 - Screenshots for the owner go in `screenshots/` (git-ignored).
 
+## Saving tokens
+- Main session plans, reviews diffs and talks to the owner. Hand work to project agents:
+  - `utsella-scout` (Haiku): find code before editing, instead of reading files here.
+  - `utsella-builder` (Sonnet): routine, clearly specified changes.
+  - `utsella-tester` (Haiku): type check, browser tests, screenshots.
+- Run independent agents in parallel. Ask agents for short reports (they are capped in their own instructions).
+- Don't re-read files already in context; use `grep -n` and `sed -n 'a,bp'` for slices. Don't load skills unless the task needs their method.
+- Keep `replica/build-log.md` rows to 2-3 sentences.
+
 ## Rules
 - British spelling, no em dashes in user-facing copy. Never put keys in chat or git. Never invent vendor facts; label example prices as examples.
