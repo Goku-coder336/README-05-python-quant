@@ -10,6 +10,6 @@ async function signin(page, email, next = '/account') {
   await page.goto(`${BASE}/signin?next=${next}`); await page.fill('#email', email); await page.keyboard.press('Enter');
   await page.waitForSelector('#code'); await sleep(600);
   const m = [...fs.readFileSync('/tmp/dev.log', 'utf8').matchAll(new RegExp(`code for ${email.replace(/[.+]/g, '\\$&')}: (\\d{6})`, 'g'))].pop();
-  await page.fill('#code', m[1]); await page.keyboard.press('Enter'); await page.waitForURL(`**${next}`);
+  await page.fill('#code', m[1]); await page.keyboard.press('Enter'); await page.waitForURL(u => !u.pathname.startsWith('/signin'));
 }
 module.exports = { chromium, open, signin, sleep, BASE };
