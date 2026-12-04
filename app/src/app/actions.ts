@@ -7,6 +7,7 @@ import * as planner from "@/lib/planner";
 import * as media from "@/lib/media";
 import { notifyBooking, notifyReview } from "@/lib/notify";
 import * as reviews from "@/lib/reviews";
+import * as quotes from "@/lib/quotes";
 import { currentUser, deleteAccount, requestCode, signOut, verifyCode } from "@/lib/auth";
 import { limited } from "@/lib/ratelimit";
 import { isStyle } from "@/lib/format";
@@ -282,4 +283,59 @@ export async function uploadEvidenceAction(_: PhotoState, f: FormData): Promise<
   revalidatePath(`/bookings/${bookingId}`);
   if (!r.added) return { error: r.errors.join(" ") || "No photos were added." };
   return { ok: `${r.added} photo${r.added === 1 ? "" : "s"} added.${r.errors.length ? " " + r.errors.join(" ") : ""}` };
+}
+
+// ---------- quote requests ----------
+const money2 = z.union([z.literal(""), z.coerce.number().min(0).max(1_000_000_000)]).optional().default("");
+const QuoteRequestInput = z.object({
+  cityId: z.string().min(1, "Choose the city."), categoryId: z.string().min(1, "Choose what you need."),
+  eventTypeId: z.string().optional().default(""), eventDate: date,
+  guests: z.union([z.literal(""), z.coerce.number().int().min(1, "Guests must be at least 1.").max(20000, "Guests must be 20,000 or fewer.")]).optional().default(""),
+  venueArea: z.string().trim().max(80, "Venue area is too long.").optional().default(""),
+  budgetMin: money2, budgetMax: money2,
+  details: z.string().trim().min(10, "Add a few details so vendors can quote (at least 10 characters).").max(1000, "Details must be 1,000 characters or fewer."),
+});
+
+export async function createQuoteRequestAction(_: FormState, f: FormData): Promise<FormState> {
+  const fields = fieldsOf(f);
+  const user = await currentUser(); if (!user) redirect("/signin?next=/quotes/new");
+  if (await limited("quote-request", 5, 3600_000)) return { error: "Too many requests. Try again later.", fields };
+  const p = QuoteRequestInput.safeParse(fields);
+  if (!p.success) return { error: first(p.error), fields };
+  if (p.data.eventDate < new Date().toISOString().slice(0, 10)) return { error: "That date has passed. Choose a future date.", fields };
+  const min = typeof p.data.budgetMin === "number" ? Math.round(p.data.budgetMin * 100) : null, max = typeof p.data.budgetMax === "number" ? Math.round(p.data.budgetMax * 100) : null;
+  if (min !== null && max !== null && min > max) return { error: "The minimum budget cannot be above the maximum.", fields };
+  if (!(await data.categories()).some(c => c.id === p.data.categoryId)) return { error: "Choose what you need.", fields };
+  const types = await planner.eventTypes(); const eventTypeId = types.some(t => t.id === p.data.eventTypeId) ? p.data.eventTypeId : null;
+  const id = await quotes.createRequest(user.id, { cityId: p.data.cityId, categoryId: p.data.categoryId, eventTypeId, eventDate: p.data.eventDate,
+    guests: typeof p.data.guests === "number" ? p.data.guests : null, venueArea: p.data.venueArea, budgetMinMinor: min, budgetMaxMinor: max, details: p.data.details });
+  if (!id) return { error: "Could not send the request. Check the city and try again.", fields };
+  redirect(`/quotes/${id}`);
+}
+
+const QuoteInputZ = z.object({
+  requestId: z.string().min(1).max(40), vendorId: z.string().min(1).max(40), handle: z.string().min(1).max(80),
+  total: z.coerce.number().positive("Enter the total price.").max(1_000_000_000),
+  included: z.string().trim().min(10, "Say what is included (at least 10 characters).").max(1000),
+  notIncluded: z.string().trim().max(1000).optional().default(""),
+  dateFree: z.enum(["yes", "no"]), note: z.string().trim().max(500).optional().default(""),
+});
+
+export async function submitQuoteAction(_: FormState, f: FormData): Promise<FormState> {
+  const fields = fieldsOf(f);
+  const user = await currentUser(); if (!user) redirect("/signin");
+  const p = QuoteInputZ.safeParse(fields);
+  if (!p.success) return { error: first(p.error), fields };
+  const err = await quotes.submitQuote(user.id, p.data.requestId, p.data.vendorId, { totalMinor: Math.round(p.data.total * 100), included: p.data.included,
+    notIncluded: p.data.notIncluded, dateFree: p.data.dateFree === "yes", note: p.data.note });
+  if (err) return { error: err, fields };
+  revalidatePath(`/vendor/${p.data.handle}`);
+  return { ok: true, fields };
+}
+
+export async function chooseQuoteAction(f: FormData) {
+  const user = await currentUser(); if (!user) redirect("/signin");
+  const requestId = String(f.get("requestId") ?? "");
+  await quotes.chooseQuote(user.id, requestId, String(f.get("quoteId") ?? ""));
+  revalidatePath(`/quotes/${requestId}`);
 }

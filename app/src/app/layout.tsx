@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="font-display text-2xl tracking-tight">Uts<span className="text-caramel">e</span>lla</Link>
             <nav aria-label="Main" className="flex items-center gap-2 text-sm font-medium sm:gap-5">
               <Link href="/explore" className="hidden hover:underline sm:inline">Explore cities</Link>
-              {user ? <>{user.role === "admin" && <Link href="/admin" className="hidden hover:underline sm:inline">Admin</Link>}<Link href="/my/events" className="hover:underline">My events</Link><Link href="/my/bookings" className="hidden hover:underline md:inline">My bookings</Link><Link href="/account" className="hidden hover:underline sm:inline">Account</Link></> : <><Link href="/plan" className="hidden hover:underline sm:inline">Event checklist</Link><Link href="/signin" className="hover:underline">Sign in</Link></>}
+              {user ? <>{user.role === "admin" && <Link href="/admin" className="hidden hover:underline sm:inline">Admin</Link>}<Link href="/my/events" className="hover:underline">My events</Link><Link href="/quotes" className="hidden hover:underline sm:inline">Get quotes</Link><Link href="/my/bookings" className="hidden hover:underline md:inline">My bookings</Link><Link href="/account" className="hidden hover:underline sm:inline">Account</Link></> : <><Link href="/plan" className="hidden hover:underline sm:inline">Event checklist</Link><Link href="/signin" className="hover:underline">Sign in</Link></>}
               <Link href="/vendor/join" className="btn-primary !px-4 !py-2">For vendors</Link>
             </nav>
           </div>

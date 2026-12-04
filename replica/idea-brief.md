@@ -29,4 +29,4 @@ Commission % for services and gear; subscription price and what Pro includes; ve
 
 ## Go-to-market
 Vendors first (10 complete profiles in 6 weeks is the success test), waitlist second, App Store after 50 vendors and 100 sign-ups; web app / PWA first. Founding-vendor offer: free listing for life, 0% for 6 months then a published capped rate, done-for-you profile, no lock-in. Do not promise bookings or ask vendors for money.
-Registration: Kerala Pvt Ltd or LLP, then DPIIT, KSUM Unique ID, KSUM Idea Grant (verify the deadline on the official KSUM portal).
+Registration: Kerala Pvt Ltd or LLP, then DPIIT, KSUM Unique ID, KSUM Idea Grant (up to ₹3 lakh). The 31 Dec 2026 grant deadline comes from secondary listings only; the official KSUM page (checked 4 Dec 2026) shows none, so check grants.startupmission.in for an open call. Incorporation and KSUM Unique ID are needed only before disbursal, not to apply. Pitch Utsella as a technology platform.
