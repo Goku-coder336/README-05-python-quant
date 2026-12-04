@@ -39,7 +39,7 @@ export async function CityListings({ countryCode, citySlug, categorySlug, sp }: 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-16">
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/explore" className="hover:underline">{ctry.name}</Link> / <Link href={base} className="hover:underline">{city.name}</Link>{cat && <> / {cat.name}</>}</nav>
-      <h1 className="mt-3 font-display text-4xl md:text-5xl">{cat ? `${cat.name} in ${city.name}` : `Plan your event in ${city.name}`}</h1>
+      <h1 className="mt-3 font-display text-4xl md:text-5xl">{cat ? `${cat.name} in ${city.name}` : `Events in ${city.name}`}</h1>
 
       <div className="mt-8 flex gap-2 overflow-x-auto pb-2" role="list" aria-label="Categories">
         <Link role="listitem" href={`${base}${q({})}`} className={!cat ? "chip-on" : "chip"} aria-current={!cat ? "page" : undefined}>All</Link>
