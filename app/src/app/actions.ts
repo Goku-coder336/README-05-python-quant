@@ -119,6 +119,34 @@ export async function addListing(_: FormState, f: FormData): Promise<FormState> 
   return { ok: true, fields: {} };
 }
 
+export async function updateListingAction(_: FormState, f: FormData): Promise<FormState> {
+  const fields = fieldsOf(f);
+  const user = await currentUser(); if (!user) return { error: "Your session ended. Sign in again." };
+  const kind = f.get("kind") === "equipment" ? "equipment" : "service"; const id = String(f.get("id") ?? "");
+  const p = ListingInput.omit({ handle: true, categoryId: true }).safeParse(fields);
+  if (!p.success) return { error: first(p.error), fields };
+  const cur = await data.ownedListing(kind, id, user.id); if (!cur) return { error: "You can only edit your own listings.", fields };
+  const price = Math.round(p.data.price * 100);
+  let ok;
+  if (kind === "service") {
+    const max = typeof p.data.maxGuests === "number" ? p.data.maxGuests : null;
+    ok = await data.updateService(id, user.id, { title: p.data.title, description: p.data.description, included: p.data.included.split(",").map(s => s.trim()).filter(Boolean).slice(0, 20), priceMinor: price, maxGuests: max, styles: [...f.getAll("styles").map(String).filter(isStyle).slice(0, 4), ...(max && max <= 50 ? ["intimate"] : [])] });
+  } else {
+    ok = await data.updateEquipment(id, user.id, { title: p.data.title, description: p.data.description, dayRateMinor: price, depositMinor: Math.round(p.data.deposit * 100), needsOperator: f.get("needsOperator") === "on", units: p.data.units, handover: p.data.handover, deliveryFeeMinor: p.data.handover === "pickup" ? 0 : Math.round(p.data.deliveryFee * 100), setupIncluded: f.get("setupIncluded") === "on" });
+  }
+  if (!ok) return { error: "Could not save the listing. Try again.", fields };
+  revalidatePath(`/vendor/${cur.handle}`); revalidatePath(`/v/${cur.handle}`); revalidatePath(`/${kind === "service" ? "s" : "e"}/${id}`);
+  redirect(`/vendor/${cur.handle}`);
+}
+
+export async function setListingStatusAction(f: FormData) {
+  const user = await currentUser(); if (!user) redirect("/signin");
+  const kind = f.get("kind") === "equipment" ? "equipment" : "service"; const id = String(f.get("id") ?? ""); const to = f.get("to") === "live" ? "live" : "paused";
+  const cur = await data.ownedListing(kind, id, user.id); if (!cur) return;
+  await data.setListingStatus(kind, id, user.id, to);
+  revalidatePath(`/vendor/${cur.handle}`); revalidatePath(`/v/${cur.handle}`); revalidatePath(`/${kind === "service" ? "s" : "e"}/${id}`);
+}
+
 export async function decideBooking(f: FormData) {
   const user = await currentUser(); if (!user) redirect("/signin");
   const d = String(f.get("decision")); const handle = String(f.get("handle"));

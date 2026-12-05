@@ -13,12 +13,12 @@ export type Vendor = {
 export type Service = {
   id: string; vendorId: string; categoryId: string; title: string; description: string; included: string[];
   priceMinor: number; currency: string; priceUnit: "event" | "day" | "hour" | "person";
-  minGuests: number | null; maxGuests: number | null; advancePct: number; styles: string[]; traditionIds: string[]; status: "draft" | "live";
+  minGuests: number | null; maxGuests: number | null; advancePct: number; styles: string[]; traditionIds: string[]; status: "draft" | "live" | "paused";
 };
 
 export type Equipment = {
   id: string; vendorId: string; categoryId: string; title: string; description: string; specs: Record<string, string>;
-  dayRateMinor: number; depositMinor: number; currency: string; needsOperator: boolean; units: number; status: "draft" | "live";
+  dayRateMinor: number; depositMinor: number; currency: string; needsOperator: boolean; units: number; status: "draft" | "live" | "paused";
   handover: "pickup" | "delivery" | "both"; deliveryFeeMinor: number; setupIncluded: boolean;
 };
 

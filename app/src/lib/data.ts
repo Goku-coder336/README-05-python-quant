@@ -229,6 +229,29 @@ export async function addEquipment(vendorId: string, userId: string, i: Omit<Equ
     [vendorId, i.categoryId, i.title, i.description, i.specs, i.dayRateMinor, i.depositMinor, own.currency, i.needsOperator, i.units, i.handover, i.deliveryFeeMinor, i.setupIncluded]);
 }
 
+export async function ownedListing(kind: "service" | "equipment", id: string, userId: string) {
+  const owned = `exists (select 1 from vendors v where v.id = x.vendor_id and v.owner_id = $2)`;
+  if (kind === "service") return one<Service & { handle: string }>(`select ${SERVICE.replace(/\bs\./g, "x.")}, (select handle from vendors where id = x.vendor_id) as handle from services x where x.id = $1 and ${owned}`, [id, userId]);
+  return one<Equipment & { handle: string }>(`select ${EQUIP.replace(/\be\./g, "x.")}, (select handle from vendors where id = x.vendor_id) as handle from equipment x where x.id = $1 and ${owned}`, [id, userId]);
+}
+
+export async function updateService(id: string, userId: string, i: Pick<Service, "title" | "description" | "included" | "priceMinor" | "maxGuests" | "styles">) {
+  return one(`update services s set title=$3, description=$4, included=$5, price_minor=$6, max_guests=$7, styles=$8
+    where s.id=$1 and exists (select 1 from vendors v where v.id = s.vendor_id and v.owner_id = $2) returning id`,
+    [id, userId, i.title, i.description, i.included, i.priceMinor, i.maxGuests, i.styles]);
+}
+
+export async function updateEquipment(id: string, userId: string, i: Pick<Equipment, "title" | "description" | "dayRateMinor" | "depositMinor" | "needsOperator" | "units" | "handover" | "deliveryFeeMinor" | "setupIncluded">) {
+  return one(`update equipment e set title=$3, description=$4, day_rate_minor=$5, deposit_minor=$6, needs_operator=$7, units=$8, handover=$9, delivery_fee_minor=$10, setup_included=$11
+    where e.id=$1 and exists (select 1 from vendors v where v.id = e.vendor_id and v.owner_id = $2) returning id`,
+    [id, userId, i.title, i.description, i.dayRateMinor, i.depositMinor, i.needsOperator, i.units, i.handover, i.deliveryFeeMinor, i.setupIncluded]);
+}
+
+export async function setListingStatus(kind: "service" | "equipment", id: string, userId: string, to: "live" | "paused") {
+  const from = to === "live" ? "paused" : "live"; const t = kind === "service" ? "services" : "equipment";
+  return one(`update ${t} x set status=$3 where x.id=$1 and x.status=$4 and exists (select 1 from vendors v where v.id = x.vendor_id and v.owner_id = $2) returning id`, [id, userId, to, from]);
+}
+
 // ---------- waitlist ----------
 export async function joinWaitlist(email: string, role: "customer" | "vendor", city: string) {
   await q(`insert into waitlist (email, role, city) values ($1,$2,$3) on conflict (email, role) do update set city = excluded.city`, [email, role, city]);

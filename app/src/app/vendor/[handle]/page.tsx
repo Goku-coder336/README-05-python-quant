@@ -12,7 +12,7 @@ import { MAX_PER_OWNER, photosFor } from "@/lib/media";
 import { unitLabel } from "@/lib/format";
 import { vendorReviews } from "@/lib/reviews";
 import { Stars } from "@/components/Stars";
-import { replyReviewAction } from "@/app/actions";
+import { replyReviewAction, setListingStatusAction } from "@/app/actions";
 import { openRequestsForVendor } from "@/lib/quotes";
 import { QuoteForm } from "@/components/QuoteForm";
 
@@ -68,9 +68,11 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
       <section className="card mt-10 p-6" aria-labelledby="pf"><h2 id="pf" className="font-display text-2xl">Portfolio</h2><p className="mb-4 mt-1 text-sm text-muted">Your best work. Shown on your public profile.</p>
         <PhotoManager kind="vendor" ownerId={v.id} handle={v.handle} photos={portfolio} max={MAX_PER_OWNER.vendor} label="Portfolio" /></section>
       {services.length + equipment.length > 0 && <section className="mt-10" aria-labelledby="ls"><h2 id="ls" className="font-display text-2xl">Your listings</h2>
-        <ul className="mt-4 grid gap-3">{[...services.map(s => ({ kind: "service" as const, id: s.id, title: s.title, price: `${money(s.priceMinor, s.currency)} ${unitLabel[s.priceUnit]}` })), ...equipment.map(e => ({ kind: "equipment" as const, id: e.id, title: e.title, price: `${money(e.dayRateMinor, e.currency)} per day · ${e.units} unit${e.units === 1 ? "" : "s"}` }))].map(l => {
+        <ul className="mt-4 grid gap-3">{[...services.map(s => ({ kind: "service" as const, id: s.id, title: s.title, status: s.status, price: `${money(s.priceMinor, s.currency)} ${unitLabel[s.priceUnit]}` })), ...equipment.map(e => ({ kind: "equipment" as const, id: e.id, title: e.title, status: e.status, price: `${money(e.dayRateMinor, e.currency)} per day · ${e.units} unit${e.units === 1 ? "" : "s"}` }))].map(l => {
           const ph = listingPhotos.get(l.id) ?? [];
-          return <li key={l.id} className="card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span><span className="font-medium">{l.title}</span> <span className="text-sm text-muted">· {l.price}</span></span><span className="text-sm text-muted">{ph.length} photo{ph.length === 1 ? "" : "s"}</span></div>
+          return <li key={l.id} className="card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span><span className="font-medium">{l.title}</span> <span className="text-sm text-muted">· {l.price}</span></span><span className="text-sm text-muted">{l.status === "paused" && <span className="badge mr-2 bg-latte text-muted">Paused</span>}{ph.length} photo{ph.length === 1 ? "" : "s"}</span></div>
+            <div className="mt-3 flex gap-4 text-sm"><Link href={`/vendor/listings/${l.kind}/${l.id}/edit`} className="font-medium underline">Edit</Link>
+              {l.status !== "draft" && <form action={setListingStatusAction}><input type="hidden" name="kind" value={l.kind} /><input type="hidden" name="id" value={l.id} /><input type="hidden" name="to" value={l.status === "paused" ? "live" : "paused"} /><button className="font-medium underline">{l.status === "paused" ? "Resume" : "Pause"}</button></form>}</div>
             <div className="mt-4"><PhotoManager kind={l.kind} ownerId={l.id} handle={v.handle} photos={ph} max={MAX_PER_OWNER[l.kind]} label={l.title} /></div></li>;
         })}</ul></section>}
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_420px]">

@@ -6,7 +6,7 @@
 -- traditions, vendor categories, event types and their checklists).
 -- Does NOT add sample vendors or bookings.
 -- Runs in one transaction: if any part fails, nothing is kept.
--- Built from: 001_init.sql, 001a_base_data.sql, 002_planner.sql, 003_admin.sql, 004_media.sql, 005_notifications.sql, 006_all_events.sql, 007_reviews.sql, 008_availability.sql, 009_cars_live_art.sql, 010_handover_photos.sql, 011_gear_delivery.sql, 012_quotes.sql
+-- Built from: 001_init.sql, 001a_base_data.sql, 002_planner.sql, 003_admin.sql, 004_media.sql, 005_notifications.sql, 006_all_events.sql, 007_reviews.sql, 008_availability.sql, 009_cars_live_art.sql, 010_handover_photos.sql, 011_gear_delivery.sql, 012_quotes.sql, 013_listing_paused.sql
 -- =====================================================================
 begin;
 
@@ -583,8 +583,14 @@ create table quotes (
 );
 create index on quotes (vendor_id);
 
+-- ---------- 013_listing_paused.sql ----------
+alter table services drop constraint if exists services_status_check;
+alter table services add constraint services_status_check check (status in ('draft','live','paused'));
+alter table equipment drop constraint if exists equipment_status_check;
+alter table equipment add constraint equipment_status_check check (status in ('draft','live','paused'));
+
 -- ---------- record applied migrations, so `npm run db:migrate` skips them later ----------
-insert into schema_migrations (name) values ('001_init.sql'), ('001a_base_data.sql'), ('002_planner.sql'), ('003_admin.sql'), ('004_media.sql'), ('005_notifications.sql'), ('006_all_events.sql'), ('007_reviews.sql'), ('008_availability.sql'), ('009_cars_live_art.sql'), ('010_handover_photos.sql'), ('011_gear_delivery.sql'), ('012_quotes.sql') on conflict do nothing;
+insert into schema_migrations (name) values ('001_init.sql'), ('001a_base_data.sql'), ('002_planner.sql'), ('003_admin.sql'), ('004_media.sql'), ('005_notifications.sql'), ('006_all_events.sql'), ('007_reviews.sql'), ('008_availability.sql'), ('009_cars_live_art.sql'), ('010_handover_photos.sql'), ('011_gear_delivery.sql'), ('012_quotes.sql'), ('013_listing_paused.sql') on conflict do nothing;
 
 -- ---------- security on Supabase ----------
 -- Utsella's server talks to the database directly. Supabase's public Data API must not
