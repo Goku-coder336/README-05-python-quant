@@ -34,7 +34,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
         <p className="text-sm text-muted">{niceDate(r.eventDate)}{r.eventTypeName && ` · ${r.eventTypeName}`}{r.guests && ` · ${r.guests} guests`}{r.venueArea && ` · ${r.venueArea}`}{budget && ` · ${budget}`}</p>
         <p className="mt-3 whitespace-pre-line">{r.details}</p>
       </div>
-      {r.status === "chosen" && chosen && <p role="status" className="mt-6 rounded-2xl bg-sage px-5 py-4 text-success">You chose {chosen.businessName}. They have been emailed and will contact you to confirm.</p>}
+      {r.status === "chosen" && chosen && <p role="status" className="mt-6 rounded-2xl bg-sage px-5 py-4 text-success">You chose {chosen.businessName}. They have been told. Your contact details stay private until booking and payment through Utsella open.</p>}
       {quotes.length === 0 ? (
         <div className="card mt-8 p-10 text-center"><p className="font-medium">No quotes yet. Vendors in your city have been told.</p></div>
       ) : (

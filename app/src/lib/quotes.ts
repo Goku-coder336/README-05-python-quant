@@ -100,7 +100,7 @@ async function notifyQuote(quoteId: string) {
 }
 
 async function notifyChosen(quoteId: string) {
-  const r = await one<{ to: string | null; handle: string; customer: string | null; email: string; category: string; date: string }>(`select vu.email as to, v.handle, cu.name as customer, cu.email, c.name as category, r.event_date as date
-    from quotes qt join quote_requests r on r.id = qt.request_id join vendors v on v.id = qt.vendor_id left join users vu on vu.id = v.owner_id join users cu on cu.id = r.owner_id join categories c on c.id = r.category_id where qt.id = $1`, [quoteId]);
-  if (r) await queue(r.to, `Your quote was chosen for ${niceDate(r.date)}`, `${r.customer || "The customer"} chose your quote for ${r.category} on ${niceDate(r.date)}. Please contact them to confirm the details: ${r.email}.\n\nDashboard: ${APP()}/vendor/${r.handle}\n\nUtsella`, "quote.chosen");
+  const r = await one<{ to: string | null; handle: string; category: string; date: string }>(`select vu.email as to, v.handle, c.name as category, r.event_date as date
+    from quotes qt join quote_requests r on r.id = qt.request_id join vendors v on v.id = qt.vendor_id left join users vu on vu.id = v.owner_id join categories c on c.id = r.category_id where qt.id = $1`, [quoteId]);
+  if (r) await queue(r.to, `Your quote was chosen for ${niceDate(r.date)}`, `A customer chose your quote for ${r.category} on ${niceDate(r.date)}. Keep the date free. Their contact details are shared once booking and payment through Utsella open.\n\nDashboard: ${APP()}/vendor/${r.handle}\n\nUtsella`, "quote.chosen");
 }
