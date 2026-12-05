@@ -339,3 +339,74 @@ export async function chooseQuoteAction(f: FormData) {
   await quotes.chooseQuote(user.id, requestId, String(f.get("quoteId") ?? ""));
   revalidatePath(`/quotes/${requestId}`);
 }
+
+// ---------- helper (no AI: answers come only from live listings) ----------
+export type HelperCard = { key: string; name: string; vendor: string; category: string; price: string; rating: string | null; href: string; why: string };
+export type HelperAnswer = { text?: string; cards: HelperCard[]; quotesLink?: boolean; error?: string };
+
+const toCard = async (l: data.Listing, cats: Map<string, string>, why: string): Promise<HelperCard> => {
+  const { money, unitLabel } = await import("@/lib/format");
+  const isS = l.kind === "service";
+  const minor = isS ? l.item.priceMinor : l.item.dayRateMinor;
+  const unit = isS ? unitLabel[l.item.priceUnit] : "per day";
+  return {
+    key: l.item.id, name: l.item.title, vendor: l.vendor.businessName, category: cats.get(l.item.categoryId) ?? "",
+    price: `${money(minor, l.item.currency)} ${unit}`, rating: l.vendor.ratingCount > 0 ? `${l.vendor.ratingAvg.toFixed(1)} (${l.vendor.ratingCount})` : null,
+    href: (isS ? "/s/" : "/e/") + l.item.id, why,
+  };
+};
+const priceOf = (l: data.Listing) => (l.kind === "service" ? l.item.priceMinor : l.item.dayRateMinor);
+const byRatingThenPrice = (a: data.Listing, b: data.Listing) => b.vendor.ratingAvg - a.vendor.ratingAvg || priceOf(a) - priceOf(b);
+const NONE = "No listings match yet.";
+
+const askSchema = z.object({
+  q: z.enum(["cheapest", "budget", "free", "small", "tradition", "rated", "delivery", "setup", "categories", "how"]),
+  cityId: z.string().min(1).max(60), categoryId: z.string().max(60).optional(),
+  budget: z.coerce.number().int().min(1).max(100_000_000).optional(), date: date.optional(), traditionId: z.string().max(60).optional(),
+});
+
+export async function helperAsk(input: unknown): Promise<HelperAnswer> {
+  const p = askSchema.safeParse(input);
+  if (!p.success) return { cards: [], error: first(p.error) };
+  const { q, cityId, categoryId, budget, date: day, traditionId } = p.data;
+  if (q === "how") return { cards: [], text: "You choose and book yourself. Before you pay, you see a summary and the question \"Is this right? Shall I book it?\". Payment through Utsella is coming soon. Utsella never chooses or books for you." };
+  const cats = new Map((await data.categories()).map(c => [c.id, c.name]));
+  const cat = categoryId || undefined;
+  const cards = async (ls: data.Listing[], why: (l: data.Listing) => string) => Promise.all(ls.slice(0, 5).map(l => toCard(l, cats, why(l))));
+  const empty = (): HelperAnswer => ({ cards: [], text: NONE });
+  if (q === "categories") {
+    const names = [...new Set((await data.listings({ cityId })).map(l => cats.get(l.item.categoryId)).filter(Boolean))] as string[];
+    return names.length ? { cards: [], text: `Categories with live listings here: ${names.join(", ")}.` } : empty();
+  }
+  if (q === "budget" && !budget) return { cards: [], error: "Enter a budget first." };
+  if (q === "free" && !day) return { cards: [], error: "Choose a date first." };
+  if (q === "tradition" && !traditionId) return { cards: [], error: "Choose a tradition first." };
+  let ls = await data.listings({
+    cityId, categoryId: cat, intimate: q === "small", traditionId: q === "tradition" ? traditionId : undefined,
+    maxPriceMinor: q === "budget" ? budget! * 100 : undefined, freeOn: q === "free" ? day : undefined,
+  });
+  let why: (l: data.Listing) => string = () => "Matches your choices.";
+  if (q === "cheapest") { ls = [...ls].sort((a, b) => priceOf(a) - priceOf(b)); why = () => "Among the lowest prices listed here."; }
+  if (q === "rated") { ls = ls.filter(l => l.vendor.ratingCount > 0).sort(byRatingThenPrice); why = l => `Vendor rating ${l.vendor.ratingAvg.toFixed(1)} from ${l.vendor.ratingCount} reviews.`; }
+  if (q === "delivery") { ls = ls.filter(l => l.kind === "equipment" && l.item.handover !== "pickup"); why = () => "Owner offers delivery."; }
+  if (q === "setup") { ls = ls.filter(l => l.kind === "equipment" && l.item.setupIncluded); why = () => "Setup at the venue is included."; }
+  if (q === "budget") why = () => "Within your budget.";
+  if (q === "free") why = () => "Not marked busy on that date.";
+  if (q === "small") why = () => "Suits small or intimate events.";
+  if (q === "tradition") why = () => "Offered for that tradition.";
+  return ls.length ? { cards: await cards(ls, why) } : empty();
+}
+
+const planSchema = z.object({ categoryId: z.string().min(1).max(60), date, cityId: z.string().min(1).max(60), budget: z.coerce.number().int().min(1).max(100_000_000) });
+
+export async function helperPlan(input: unknown): Promise<HelperAnswer> {
+  const p = planSchema.safeParse(input);
+  if (!p.success) return { cards: [], error: first(p.error) };
+  const { categoryId, date: day, cityId, budget } = p.data;
+  const cats = new Map((await data.categories()).map(c => [c.id, c.name]));
+  const ls = (await data.listings({ cityId, categoryId, freeOn: day, maxPriceMinor: budget * 100 })).sort(byRatingThenPrice).slice(0, 3);
+  const cards = await Promise.all(ls.map(l => toCard(l, cats, l.vendor.ratingCount > 0
+    ? `Not marked busy on that date, within budget, vendor rating ${l.vendor.ratingAvg.toFixed(1)} from ${l.vendor.ratingCount} reviews.`
+    : "Not marked busy on that date, within budget, no reviews yet.")));
+  return { cards, text: cards.length ? undefined : NONE, quotesLink: budget > 100_000 || !cards.length };
+}
