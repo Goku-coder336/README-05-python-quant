@@ -4,8 +4,9 @@ import { categories, category as getCategory, city as getCity, country as getCou
 import { CategoryIcon } from "./Icon";
 import { ListingCard } from "./ListingCard";
 import { coversFor } from "@/lib/media";
+import { STYLES, isStyle } from "@/lib/format";
 
-type SP = { intimate?: string; tradition?: string; for?: string };
+type SP = { intimate?: string; tradition?: string; for?: string; date?: string; max?: string; style?: string };
 
 export async function CityListings({ countryCode, citySlug, categorySlug, sp }: { countryCode: string; citySlug: string; categorySlug?: string; sp: SP }) {
   const [ctry, city] = await Promise.all([getCountry(countryCode), getCity(countryCode, citySlug)]);
@@ -15,23 +16,30 @@ export async function CityListings({ countryCode, citySlug, categorySlug, sp }: 
   const allTrads = await traditions(); const allCats = await categories();
   const trad = allTrads.find(t => t.slug === sp.tradition);
   const intimate = sp.intimate === "1";
-  const items = await listings({ cityId: city.id, categoryId: cat?.id, intimate, traditionId: trad?.id });
+  const today = new Date().toISOString().slice(0, 10);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") && sp.date! >= today ? sp.date : undefined;
+  const maxN = Number(sp.max); const max = Number.isFinite(maxN) && maxN > 0 ? Math.round(maxN) : undefined;
+  const style = sp.style && isStyle(sp.style) ? sp.style : undefined;
+  const items = await listings({ style, cityId: city.id, categoryId: cat?.id, intimate, traditionId: trad?.id, maxPriceMinor: max ? max * 100 : undefined, freeOn: date });
   const covers = await coversFor(items.map(l => ({ kind: l.kind, id: l.item.id })));
   const base = `/${countryCode}/${citySlug}`;
   const here = cat ? `${base}/${cat.slug}` : base;
   const q = (next: Partial<SP>) => {
     const p = new URLSearchParams();
-    const merged = { intimate: sp.intimate, tradition: sp.tradition, for: sp.for, ...next };
+    const merged = { intimate: sp.intimate, tradition: sp.tradition, for: sp.for, date, max: max ? String(max) : undefined, style, ...next };
     if (merged.intimate === "1") p.set("intimate", "1");
     if (merged.tradition) p.set("tradition", merged.tradition);
     if (merged.for) p.set("for", merged.for);
+    if (merged.style) p.set("style", merged.style);
+    if (merged.date) p.set("date", merged.date);
+    if (merged.max) p.set("max", merged.max);
     const s = p.toString(); return s ? `?${s}` : "";
   };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-16">
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/explore" className="hover:underline">{ctry.name}</Link> / <Link href={base} className="hover:underline">{city.name}</Link>{cat && <> / {cat.name}</>}</nav>
-      <h1 className="mt-3 font-display text-4xl md:text-5xl">{cat ? `${cat.name} in ${city.name}` : `Plan your event in ${city.name}`}</h1>
+      <h1 className="mt-3 font-display text-4xl md:text-5xl">{cat ? `${cat.name} in ${city.name}` : `Events in ${city.name}`}</h1>
 
       <div className="mt-8 flex gap-2 overflow-x-auto pb-2" role="list" aria-label="Categories">
         <Link role="listitem" href={`${base}${q({})}`} className={!cat ? "chip-on" : "chip"} aria-current={!cat ? "page" : undefined}>All</Link>
@@ -50,7 +58,20 @@ export async function CityListings({ countryCode, citySlug, categorySlug, sp }: 
         ))}
       </div>
 
-      <p className="mt-8 text-sm text-muted" aria-live="polite">{items.length} {items.length === 1 ? "result" : "results"}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Style">
+        <span className="text-muted">Style:</span>
+        {Object.entries(STYLES).map(([k, v]) => <Link key={k} href={`${here}${q({ style: style === k ? undefined : k })}`} className={style === k ? "chip-on" : "chip"} aria-pressed={style === k}>{v}</Link>)}
+      </div>
+      <form method="get" action={here} className="mt-4 flex flex-wrap items-end gap-3 text-sm" aria-label="Date and price">
+        {intimate && <input type="hidden" name="intimate" value="1" />}{trad && <input type="hidden" name="tradition" value={trad.slug} />}{sp.for && <input type="hidden" name="for" value={sp.for} />}{style && <input type="hidden" name="style" value={style} />}
+        <label className="grid gap-1 font-medium">Free on<input type="date" name="date" min={today} defaultValue={date} className="input min-w-0 !py-2" /></label>
+        <label className="grid gap-1 font-medium">Up to ({ctry.currency})<input type="number" name="max" min={1} step={500} inputMode="numeric" defaultValue={max} placeholder="Any price" className="input w-36 !py-2" /></label>
+        <button className="btn-primary !py-2">Apply</button>
+        {(date || max) && <Link href={`${here}${q({ date: undefined, max: undefined })}`} className="underline">Clear date and price</Link>}
+      </form>
+      <p className="mt-6 text-xs text-muted">Price is per event for services and per day for rentals.{date && " Free on means no confirmed or requested booking and not blocked by the vendor."}</p>
+
+      <p className="mt-6 text-sm text-muted" aria-live="polite">{items.length} {items.length === 1 ? "result" : "results"}</p>
       {items.length === 0 ? (
         <div className="card mt-4 p-10 text-center">
           <h2 className="font-display text-2xl">Nothing here yet</h2>

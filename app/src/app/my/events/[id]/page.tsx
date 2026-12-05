@@ -81,6 +81,7 @@ export default async function EventHub({ params }: { params: Promise<{ id: strin
                       <span className="text-muted">{niceDate(b.startsOn)} · {money(b.subtotalMinor, b.currency)} · {b.status === "requested" ? "waiting for vendor" : b.status}</span>
                     </li>))}</ul>}
 
+                  {mine.length > 1 && i.status !== "booked" && <Link href={`/my/events/${ev.id}/compare/${i.id}`} className="btn-line mt-4 inline-flex !py-2 text-sm">Compare {mine.length} side by side</Link>}
                   {mine.length > 0 && i.status !== "booked" && <ul className="mt-4 grid gap-2" aria-label="Shortlisted">{mine.map(s => (
                     <li key={s.itemId} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line px-4 py-3 text-sm">
                       <span><Link href={`/${s.itemKind === "service" ? "s" : "e"}/${s.itemId}?for=${i.id}`} className="font-medium hover:underline">{s.title}</Link> <span className="text-muted">· {s.vendor} · {money(s.priceMinor, s.currency)}{s.itemKind === "equipment" ? " per day" : ""}</span></span>

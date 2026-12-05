@@ -30,7 +30,7 @@ Online payments (Razorpay Route in India, Stripe Connect abroad) · WhatsApp ale
 ## Waiting on the owner
 1. Utsella name checks: UK and India trademarks (classes 35, 41, 42), WIPO, MCA, domains, social handles; ideally a trademark attorney.
 2. Domain purchase.
-3. Accounts: Supabase (Mumbai region, public bucket `media`), Resend (verified sending subdomain), Vercel, Razorpay test key. Keys go into Vercel environment settings or a secure form, never into chat or git.
+3. Accounts: Supabase (Mumbai region, public bucket `media` for listing photos, private bucket `evidence` for handover and return photos), Resend (verified sending subdomain), Vercel, Razorpay test key. Keys go into Vercel environment settings or a secure form, never into chat or git.
 4. Business decisions for the refund page: commission, advance %, cancellation days and percentages, deposit release days, refund days, record retention.
 5. Legal placeholders (business name, address, contacts, grievance officer), then a lawyer's review.
 6. Business setup before taking money: Udyam, Shop and Establishment, current account; GST registration before online payments (e-commerce operator rules; confirm with a CA). If living abroad on a visa, check visa and residency rules before trading.

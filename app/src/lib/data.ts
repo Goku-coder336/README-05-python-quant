@@ -15,7 +15,8 @@ const SERVICE = `s.id, s.vendor_id as "vendorId", s.category_id as "categoryId",
   s.currency, s.price_unit as "priceUnit", s.min_guests as "minGuests", s.max_guests as "maxGuests", s.advance_pct as "advancePct",
   s.styles, s.tradition_ids as "traditionIds", s.status`;
 const EQUIP = `e.id, e.vendor_id as "vendorId", e.category_id as "categoryId", e.title, e.description, e.specs, e.day_rate_minor as "dayRateMinor",
-  e.deposit_minor as "depositMinor", e.currency, e.needs_operator as "needsOperator", e.units, e.status`;
+  e.deposit_minor as "depositMinor", e.currency, e.needs_operator as "needsOperator", e.units, e.status,
+  e.handover, e.delivery_fee_minor::int as "deliveryFeeMinor", e.setup_included as "setupIncluded"`;
 const BOOKING = `id, vendor_id as "vendorId", item_kind as "itemKind", item_id as "itemId", item_title as "itemTitle", customer_name as "customerName",
   customer_phone as "customerPhone", note, starts_on as "startsOn", ends_on as "endsOn", unit_index as "unitIndex", subtotal_minor as "subtotalMinor",
   tax_minor as "taxMinor", deposit_minor as "depositMinor", currency, status, created_at as "createdAt"`;
@@ -39,7 +40,7 @@ export type Listing =
   | { kind: "service"; item: Service; vendor: Vendor }
   | { kind: "equipment"; item: Equipment; vendor: Vendor };
 
-export async function listings(o: { cityId: string; categoryId?: string; intimate?: boolean; traditionId?: string }): Promise<Listing[]> {
+export async function listings(o: { cityId: string; categoryId?: string; intimate?: boolean; traditionId?: string; maxPriceMinor?: number; freeOn?: string; style?: string }): Promise<Listing[]> {
   const vendors = await q<VendorRow>(`select ${VENDOR} from vendors v where $1 = any(v.serves_region_ids)`, [o.cityId]);
   const byId = new Map(vendors.map(v => [v.id, v]));
   const ids = vendors.map(v => v.id);
@@ -48,15 +49,21 @@ export async function listings(o: { cityId: string; categoryId?: string; intimat
     `select ${SERVICE} from services s where s.vendor_id = any($1) and s.status='live'
        and ($2::text is null or s.category_id = $2)
        and (not $3 or (s.max_guests is not null and s.max_guests <= 50) or 'intimate' = any(s.styles))
-       and ($4::text is null or $4 = any(s.tradition_ids) or 't-any' = any(s.tradition_ids))`,
-    [ids, o.categoryId ?? null, !!o.intimate, o.traditionId ?? null]);
-  const equipment = o.traditionId ? [] : await q<Equipment>(
-    `select ${EQUIP} from equipment e where e.vendor_id = any($1) and e.status='live' and ($2::text is null or e.category_id = $2)`, [ids, o.categoryId ?? null]);
+       and ($4::text is null or $4 = any(s.tradition_ids) or 't-any' = any(s.tradition_ids))
+       and ($5::bigint is null or s.price_minor <= $5)
+       and ($7::text is null or $7 = any(s.styles))
+       and ($6::date is null or not exists (select 1 from vendor_day_holds h where h.vendor_id = s.vendor_id and h.period @> $6::date))`,
+    [ids, o.categoryId ?? null, !!o.intimate, o.traditionId ?? null, o.maxPriceMinor ?? null, o.freeOn ?? null, o.style ?? null]);
+  const equipment = o.traditionId || o.style ? [] : await q<Equipment>(
+    `select ${EQUIP} from equipment e where e.vendor_id = any($1) and e.status='live' and ($2::text is null or e.category_id = $2)
+      and ($3::bigint is null or e.day_rate_minor <= $3)
+      and ($4::date is null or (select count(*) from unit_holds h where h.equipment_id = e.id and h.period @> $4::date) < e.units)`, [ids, o.categoryId ?? null, o.maxPriceMinor ?? null, o.freeOn ?? null]);
+  const blockedIds = o.freeOn ? new Set((await q<{ id: string }>(`select vendor_id as id from vendor_blocks where vendor_id = any($1) and period @> $2::date`, [ids, o.freeOn])).map(r => r.id)) : new Set<string>();
   const out: Listing[] = [
     ...services.map(item => ({ kind: "service" as const, item, vendor: byId.get(item.vendorId)! })),
     ...equipment.map(item => ({ kind: "equipment" as const, item, vendor: byId.get(item.vendorId)! })),
   ];
-  return out.sort((a, b) => Number(b.vendor.verification === "verified") - Number(a.vendor.verification === "verified") || b.vendor.ratingAvg - a.vendor.ratingAvg);
+  return out.filter(l => !blockedIds.has(l.vendor.id)).sort((a, b) => Number(b.vendor.verification === "verified") - Number(a.vendor.verification === "verified") || b.vendor.ratingAvg - a.vendor.ratingAvg);
 }
 
 export const vendorByHandle = (handle: string) => one<VendorRow>(`select ${VENDOR} from vendors v where handle = $1`, [handle]);
@@ -217,9 +224,32 @@ export async function addService(vendorId: string, userId: string, i: Omit<Servi
 
 export async function addEquipment(vendorId: string, userId: string, i: Omit<Equipment, "id" | "vendorId" | "status" | "currency">) {
   const own = await ownedVendorCurrency(vendorId, userId); if (!own) return null;
-  return one(`insert into equipment (vendor_id,category_id,title,description,specs,day_rate_minor,deposit_minor,currency,needs_operator,units)
-    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
-    [vendorId, i.categoryId, i.title, i.description, i.specs, i.dayRateMinor, i.depositMinor, own.currency, i.needsOperator, i.units]);
+  return one(`insert into equipment (vendor_id,category_id,title,description,specs,day_rate_minor,deposit_minor,currency,needs_operator,units,handover,delivery_fee_minor,setup_included)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning id`,
+    [vendorId, i.categoryId, i.title, i.description, i.specs, i.dayRateMinor, i.depositMinor, own.currency, i.needsOperator, i.units, i.handover, i.deliveryFeeMinor, i.setupIncluded]);
+}
+
+export async function ownedListing(kind: "service" | "equipment", id: string, userId: string) {
+  const owned = `exists (select 1 from vendors v where v.id = x.vendor_id and v.owner_id = $2)`;
+  if (kind === "service") return one<Service & { handle: string }>(`select ${SERVICE.replace(/\bs\./g, "x.")}, (select handle from vendors where id = x.vendor_id) as handle from services x where x.id = $1 and ${owned}`, [id, userId]);
+  return one<Equipment & { handle: string }>(`select ${EQUIP.replace(/\be\./g, "x.")}, (select handle from vendors where id = x.vendor_id) as handle from equipment x where x.id = $1 and ${owned}`, [id, userId]);
+}
+
+export async function updateService(id: string, userId: string, i: Pick<Service, "title" | "description" | "included" | "priceMinor" | "maxGuests" | "styles">) {
+  return one(`update services s set title=$3, description=$4, included=$5, price_minor=$6, max_guests=$7, styles=$8
+    where s.id=$1 and exists (select 1 from vendors v where v.id = s.vendor_id and v.owner_id = $2) returning id`,
+    [id, userId, i.title, i.description, i.included, i.priceMinor, i.maxGuests, i.styles]);
+}
+
+export async function updateEquipment(id: string, userId: string, i: Pick<Equipment, "title" | "description" | "dayRateMinor" | "depositMinor" | "needsOperator" | "units" | "handover" | "deliveryFeeMinor" | "setupIncluded">) {
+  return one(`update equipment e set title=$3, description=$4, day_rate_minor=$5, deposit_minor=$6, needs_operator=$7, units=$8, handover=$9, delivery_fee_minor=$10, setup_included=$11
+    where e.id=$1 and exists (select 1 from vendors v where v.id = e.vendor_id and v.owner_id = $2) returning id`,
+    [id, userId, i.title, i.description, i.dayRateMinor, i.depositMinor, i.needsOperator, i.units, i.handover, i.deliveryFeeMinor, i.setupIncluded]);
+}
+
+export async function setListingStatus(kind: "service" | "equipment", id: string, userId: string, to: "live" | "paused") {
+  const from = to === "live" ? "paused" : "live"; const t = kind === "service" ? "services" : "equipment";
+  return one(`update ${t} x set status=$3 where x.id=$1 and x.status=$4 and exists (select 1 from vendors v where v.id = x.vendor_id and v.owner_id = $2) returning id`, [id, userId, to, from]);
 }
 
 // ---------- waitlist ----------

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Utsella | Every celebration, beautifully booked</title>
+<title>Utsella | Book event services and gear in one place</title>
 <meta name="theme-color" content="#6f4a2f">
-<meta name="description" content="Planners, makeup artists, photographers and rental gear for weddings and intimate celebrations in Kerala. Join the waitlist.">
+<meta name="description" content="A marketplace for every event in Kochi: find, compare and book photographers, makeup artists, decorators, caterers and professional gear. Join the waitlist.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%236f4a2f'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23c08a4e' font-family='Georgia'%3EU%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
@@ -252,6 +252,9 @@ footer{padding:48px 0 64px}
   .reveal,.pc{opacity:1!important}
   .hz{height:auto}.hz .pin{position:static;height:auto;padding:96px 0}.rail{overflow-x:auto;transform:none!important}
 }
+@media (max-width:767px){
+  .hz{height:auto}.hz .pin{position:static;height:auto;padding:72px 0}.rail{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important}.rail>*{scroll-snap-align:start}
+}
 </style>
 </head>
 <body>
@@ -281,16 +284,16 @@ footer{padding:48px 0 64px}
     <h1 class="reveal">Everything for your
       <span class="rotator" aria-live="off"><span class="on">wedding</span><span>birthday</span><span>housewarming</span><span>conference</span><span>puja</span><span>product launch</span><span>reunion</span><span>concert</span></span><br>
       in one place</h1>
-    <p class="lede muted reveal">Weddings to conferences, pujas to product launches. Book the people, rent the sound, lights and stage, and keep the whole plan in one place.</p>
+    <p class="lede muted reveal">Weddings to conferences, pujas to product launches. Vendors list their services and gear with real prices and free dates. You find what you need, compare it, and book it yourself.</p>
     <div class="cta reveal">
       <a class="btn btn-plum" href="#join">Join the waitlist <i class="ph ph-arrow-right"></i></a>
-      <a class="btn btn-line" href="#traditions">See ceremony plans</a>
+      <a class="btn btn-line" href="#gear">See gear for rent</a>
     </div>
   </div>
   <div class="fan" id="fan" aria-hidden="true">
     <div class="pc c1"><i class="ph ph-paint-brush"></i><div><p class="t">Bridal makeup</p><p class="s">Kasavu and saree draping</p></div></div>
     <div class="pc c2"><i class="ph ph-camera"></i><div><p class="t">Photo and film</p><p class="s">Candid, cinematic, traditional</p></div></div>
-    <div class="pc c3"><i class="ph ph-clipboard-text"></i><div><p class="t">Your event plan</p><p class="s">Checklist, budget, bookings</p></div></div>
+    <div class="pc c3"><i class="ph ph-clipboard-text"></i><div><p class="t">Your bookings</p><p class="s">Every vendor and rental together</p></div></div>
     <div class="pc c4"><i class="ph ph-flower-lotus"></i><div><p class="t">Decor</p><p class="s">Mandapam, church, nikah stage</p></div></div>
     <div class="pc c5"><i class="ph ph-speaker-hifi"></i><div><p class="t">Sound and lights</p><p class="s">Rent with a technician</p></div></div>
   </div>
@@ -352,14 +355,14 @@ footer{padding:48px 0 64px}
   <div class="wrap live">
     <div class="reveal">
       <p class="eyebrow">See it come together</p>
-      <h2 style="margin-top:12px">One plan.<br>Every booking in it.</h2>
+      <h2 style="margin-top:12px">Everything you book,<br>in one place.</h2>
       <p class="muted" style="font-size:18px;line-height:28px;margin-top:16px">Your checklist, budget and bookings stay on one page. Watch each piece go from shortlisted to booked.</p>
     </div>
     <div class="plan reveal" aria-label="Example event plan filling itself in">
       <span class="stamp" id="stamp">All booked</span>
       <div class="plan-head"><div><p class="k">Kerala Hindu wedding · Kochi</p><p class="nm">Meera and Arjun, 45 guests</p></div><span class="cdn">48 days to go</span></div>
       <div class="budget" aria-hidden="true"><i id="b1" style="width:30%;background:var(--plum)"></i><i id="b2" style="width:16%;background:var(--gold)"></i><i id="b3" style="width:10%;background:var(--kumkum)"></i></div>
-      <p class="muted" style="font-size:12px"><span id="spent">₹0</span> of ₹4,50,000 planned</p>
+      <p class="muted" style="font-size:12px"><span id="spent">₹0</span> booked of a ₹4,50,000 budget</p>
       <ul class="items" id="items">
         <li class="item"><span class="ic"><i class="ph ph-flower-lotus"></i></span><span class="g">Mandapam and jasmine decor<br><small>Nilavilakku included</small></span><span class="st">Booking</span></li>
         <li class="item"><span class="ic"><i class="ph ph-paint-brush"></i></span><span class="g">Bridal makeup<br><small>Kasavu saree draping</small></span><span class="st">Booking</span></li>
@@ -372,10 +375,10 @@ footer{padding:48px 0 64px}
 
 <div class="hz" id="traditions">
   <div class="pin">
-    <div class="lab"><p class="eyebrow">Plans shaped by tradition</p><h2>Scroll through the ceremonies</h2></div>
+    <div class="lab"><p class="eyebrow">For every tradition</p><h2>What vendors list for each ceremony</h2></div>
     <div class="rail" id="rail">
       <article class="tr-card"><h3>Kerala Hindu wedding</h3><ul><li><i class="ph-fill ph-check-circle"></i>Mandapam with nilavilakku and jasmine</li><li><i class="ph-fill ph-check-circle"></i>Kasavu saree draping</li><li><i class="ph-fill ph-check-circle"></i>Nadaswaram and chenda</li><li><i class="ph-fill ph-check-circle"></i>Sadya on banana leaf</li></ul><span class="tag">Muhurtham timing built in</span></article>
-      <article class="tr-card"><h3>Kerala Christian wedding</h3><ul><li><i class="ph-fill ph-check-circle"></i>Church and altar flowers</li><li><i class="ph-fill ph-check-circle"></i>Saree and veil styling</li><li><i class="ph-fill ph-check-circle"></i>Choir microphones and sound</li><li><i class="ph-fill ph-check-circle"></i>Cake cutting at reception</li></ul><span class="tag">Church and hall, one plan</span></article>
+      <article class="tr-card"><h3>Kerala Christian wedding</h3><ul><li><i class="ph-fill ph-check-circle"></i>Church and altar flowers</li><li><i class="ph-fill ph-check-circle"></i>Saree and veil styling</li><li><i class="ph-fill ph-check-circle"></i>Choir microphones and sound</li><li><i class="ph-fill ph-check-circle"></i>Cake cutting at reception</li></ul><span class="tag">Church and hall vendors</span></article>
       <article class="tr-card"><h3>Kerala Muslim wedding</h3><ul><li><i class="ph-fill ph-check-circle"></i>Nikah stage decor</li><li><i class="ph-fill ph-check-circle"></i>Mehendi for bride and family</li><li><i class="ph-fill ph-check-circle"></i>Oppana performance</li><li><i class="ph-fill ph-check-circle"></i>Biryani catering</li></ul><span class="tag">Separate teams on request</span></article>
       <article class="tr-card"><h3>Intimate, any tradition</h3><ul><li><i class="ph-fill ph-check-circle"></i>Home or small venue decor</li><li><i class="ph-fill ph-check-circle"></i>Two hour candid shoot</li><li><i class="ph-fill ph-check-circle"></i>Compact sound kit</li><li><i class="ph-fill ph-check-circle"></i>One day coordinator</li></ul><span class="tag">Up to 50 guests</span></article>
       <article class="tr-card"><h3>Baptism and birthdays</h3><ul><li><i class="ph-fill ph-check-circle"></i>Theme decor and balloons</li><li><i class="ph-fill ph-check-circle"></i>Custom cakes</li><li><i class="ph-fill ph-check-circle"></i>Anchor or magician</li><li><i class="ph-fill ph-check-circle"></i>Party lights rental</li></ul><span class="tag">Family sized packages</span></article>
@@ -387,9 +390,9 @@ footer{padding:48px 0 64px}
   <div class="wrap">
     <div class="head reveal"><div><p class="eyebrow">How it works</p><h2 style="margin-top:12px">Three steps to a booked day</h2></div></div>
     <div class="stack">
-      <div class="sc s1"><span class="n">01</span><h3>Tell us the occasion</h3><p class="muted">Pick the event, tradition, city, date and guest count. Your checklist and budget appear straight away.</p></div>
-      <div class="sc s2"><span class="n">02</span><h3>Shortlist and compare</h3><p class="muted">Filter by style, price and free dates. Message vendors and keep every quote in one thread.</p></div>
-      <div class="sc s3"><span class="n">03</span><h3>Book with confidence</h3><p class="muted">Pay the advance online, see deposits held for rentals and get reminders before the day.</p></div>
+      <div class="sc s1"><span class="n">01</span><h3>Search what you need</h3><p class="muted">Choose your city and date, then browse photographers, makeup, decor, catering, cars and gear for any event.</p></div>
+      <div class="sc s2"><span class="n">02</span><h3>Compare and choose</h3><p class="muted">Filter by style, price and free dates, and see your shortlist side by side. You choose; nobody chooses for you.</p></div>
+      <div class="sc s3"><span class="n">03</span><h3>Book on Utsella</h3><p class="muted">Check the summary before you book. Rental deposits are held safely and returned once the gear is back.</p></div>
     </div>
   </div>
 </section>
@@ -400,14 +403,14 @@ footer{padding:48px 0 64px}
 <section id="gear" style="padding-top:0">
   <div class="wrap">
     <div class="head reveal">
-      <div><p class="eyebrow">Professional gear rental</p><h2 style="margin-top:12px">Rent it for the day, with the crew</h2></div>
+      <div><p class="eyebrow">Professional gear rental</p><h2 style="margin-top:12px">Rent the kit by the day</h2></div>
       <p class="muted" style="font-size:18px;line-height:28px">Day rates, live availability and refundable deposits. Photos at handover and return protect both sides.</p>
     </div>
     <div class="tickets reveal">
-      <article class="tk"><i class="ph ph-speaker-hifi"></i><h3>Compact PA kit</h3><p class="muted" style="font-size:14px">For up to 80 guests</p><div class="cut"><span>Day rate</span><span class="tbd">{{price}}</span></div></article>
-      <article class="tk"><i class="ph ph-lightbulb-filament"></i><h3>Stage wash lights</h3><p class="muted" style="font-size:14px">Set of 8, warm white</p><div class="cut"><span>Day rate</span><span class="tbd">{{price}}</span></div></article>
-      <article class="tk"><i class="ph ph-lightning"></i><h3>Silent generator</h3><p class="muted" style="font-size:14px">Delivery available</p><div class="cut"><span>Day rate</span><span class="tbd">{{price}}</span></div></article>
-      <article class="tk"><i class="ph ph-monitor"></i><h3>LED wall</h3><p class="muted" style="font-size:14px">With operator</p><div class="cut"><span>Day rate</span><span class="tbd">{{price}}</span></div></article>
+      <article class="tk"><i class="ph ph-speaker-hifi"></i><h3>Compact PA kit</h3><p class="muted" style="font-size:14px">For up to 80 guests</p><div class="cut"><span>Example day rate</span><span class="tbd">from ₹4,500</span></div></article>
+      <article class="tk"><i class="ph ph-lightbulb-filament"></i><h3>Stage wash lights</h3><p class="muted" style="font-size:14px">Set of 8, warm white</p><div class="cut"><span>Example day rate</span><span class="tbd">from ₹3,500</span></div></article>
+      <article class="tk"><i class="ph ph-lightning"></i><h3>Silent generator</h3><p class="muted" style="font-size:14px">Delivery available</p><div class="cut"><span>Example day rate</span><span class="tbd">from ₹6,000</span></div></article>
+      <article class="tk"><i class="ph ph-monitor"></i><h3>LED wall</h3><p class="muted" style="font-size:14px">With operator</p><div class="cut"><span>Example day rate</span><span class="tbd">from ₹15,000</span></div></article>
     </div>
   </div>
 </section>
@@ -417,8 +420,8 @@ footer{padding:48px 0 64px}
     <div class="head reveal"><div><p class="eyebrow">Questions</p><h2 style="margin-top:12px">Good to know</h2></div></div>
     <div class="faq reveal">
       <details><summary>When does Utsella open?<i class="ph ph-plus"></i></summary><p class="muted">We open city by city, starting with the Kerala cities where most people and vendors sign up. Tell us your city when you join and you will hear from us the day it opens.</p></details>
-      <details><summary>Is it free to plan?<i class="ph ph-plus"></i></summary><p class="muted">Yes. Planning and comparing is free. You pay vendors only when you book.</p></details>
-      <details><summary>Which traditions are covered?<i class="ph ph-plus"></i></summary><p class="muted">Kerala Hindu, Christian and Muslim ceremonies, mixed and intimate events to start, with more added alongside local vendors.</p></details>
+      <details><summary>Is it free to use?<i class="ph ph-plus"></i></summary><p class="muted">Yes. Searching and comparing is free, and there is a free checklist and budget if you want one. You pay only for what you book.</p></details>
+      <details><summary>Is it only for weddings?<i class="ph ph-plus"></i></summary><p class="muted">No. Utsella is for any event: birthdays, baptisms, housewarmings, office events, concerts and weddings of every tradition.</p></details>
       <details><summary>How do rental deposits work?<i class="ph ph-plus"></i></summary><p class="muted">The deposit is held when you book and released once the gear is back and checked.</p></details>
       <details><summary>Are vendors verified?<i class="ph ph-plus"></i></summary><p class="muted">A verified badge appears only after we check ID, business details and past work.</p></details>
       <details><summary>I am a vendor. Can I list?<i class="ph ph-plus"></i></summary><p class="muted">Yes, listing is free. Join the waitlist and tell us you are a vendor when we get in touch.</p></details>
@@ -430,7 +433,7 @@ footer{padding:48px 0 64px}
   <div class="wrap">
     <div class="final reveal">
       <span class="orb o1" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span>
-      <h2 style="position:relative">Your celebration, <em>beautifully</em> booked</h2>
+      <h2 style="position:relative">Your event, <em>booked</em> your way</h2>
       <div class="roles" role="radiogroup" aria-label="I am">
         <label><input type="radio" name="role" value="customer" checked><span>Planning an event</span></label>
         <label><input type="radio" name="role" value="vendor"><span>I offer services or gear</span></label>
@@ -484,7 +487,7 @@ const hz=document.querySelector('.hz'), rail=document.getElementById('rail');
 let ticking=false;
 function onScroll(){
   nav.classList.toggle('scrolled', scrollY>20);
-  if(!reduce){
+  if(!reduce && innerWidth>=768){
     const r=hz.getBoundingClientRect(), total=hz.offsetHeight-innerHeight;
     const p=Math.min(1,Math.max(0,-r.top/total));
     const dist=rail.scrollWidth-innerWidth;

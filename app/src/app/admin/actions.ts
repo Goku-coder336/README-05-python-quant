@@ -84,3 +84,13 @@ export async function hideReviewAction(f: FormData) {
   await (await import("@/lib/db")).pool.query(`insert into admin_log (admin_id, action, target, detail) values ($1,$2,$3,$4)`, [a.id, hidden ? "review.hide" : "review.show", id, { reason }]);
   revalidatePath("/admin/reviews");
 }
+
+export async function enquiryStatusAction(f: FormData) {
+  const a = await admin.requireAdmin();
+  const id = z.string().uuid().safeParse(String(f.get("id"))); const status = z.enum(["called_back", "closed"]).safeParse(String(f.get("status")));
+  if (!id.success || !status.success) return;
+  const { setEnquiryStatus } = await import("@/lib/enquiries");
+  await setEnquiryStatus(id.data, status.data);
+  await (await import("@/lib/db")).pool.query(`insert into admin_log (admin_id, action, target, detail) values ($1,$2,$3,$4)`, [a.id, "enquiry." + status.data, id.data, {}]);
+  revalidatePath("/admin/enquiries");
+}
