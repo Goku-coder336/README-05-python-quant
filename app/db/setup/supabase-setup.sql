@@ -6,7 +6,7 @@
 -- traditions, vendor categories, event types and their checklists).
 -- Does NOT add sample vendors or bookings.
 -- Runs in one transaction: if any part fails, nothing is kept.
--- Built from: 001_init.sql, 001a_base_data.sql, 002_planner.sql, 003_admin.sql, 004_media.sql, 005_notifications.sql, 006_all_events.sql, 007_reviews.sql, 008_availability.sql, 009_cars_live_art.sql, 010_handover_photos.sql, 011_gear_delivery.sql, 012_quotes.sql, 013_listing_paused.sql
+-- Built from: 001_init.sql, 001a_base_data.sql, 002_planner.sql, 003_admin.sql, 004_media.sql, 005_notifications.sql, 006_all_events.sql, 007_reviews.sql, 008_availability.sql, 009_cars_live_art.sql, 010_handover_photos.sql, 011_gear_delivery.sql, 012_quotes.sql, 013_listing_paused.sql, 014_enquiries.sql
 -- =====================================================================
 begin;
 
@@ -589,8 +589,22 @@ alter table services add constraint services_status_check check (status in ('dra
 alter table equipment drop constraint if exists equipment_status_check;
 alter table equipment add constraint equipment_status_check check (status in ('draft','live','paused'));
 
+-- ---------- 014_enquiries.sql ----------
+-- Call enquiries taken by the phone voice agent. Reviewed by an admin at /admin/enquiries.
+create table enquiries (
+  id uuid primary key default gen_random_uuid(),
+  source text default 'voice',
+  caller_name text, caller_phone text, event_type text, event_date date null, city text,
+  question text not null,
+  urgent boolean default false,
+  language text, conversation_id text null,
+  status text default 'new' check (status in ('new','called_back','closed')),
+  created_at timestamptz default now()
+);
+create index on enquiries (created_at desc);
+
 -- ---------- record applied migrations, so `npm run db:migrate` skips them later ----------
-insert into schema_migrations (name) values ('001_init.sql'), ('001a_base_data.sql'), ('002_planner.sql'), ('003_admin.sql'), ('004_media.sql'), ('005_notifications.sql'), ('006_all_events.sql'), ('007_reviews.sql'), ('008_availability.sql'), ('009_cars_live_art.sql'), ('010_handover_photos.sql'), ('011_gear_delivery.sql'), ('012_quotes.sql'), ('013_listing_paused.sql') on conflict do nothing;
+insert into schema_migrations (name) values ('001_init.sql'), ('001a_base_data.sql'), ('002_planner.sql'), ('003_admin.sql'), ('004_media.sql'), ('005_notifications.sql'), ('006_all_events.sql'), ('007_reviews.sql'), ('008_availability.sql'), ('009_cars_live_art.sql'), ('010_handover_photos.sql'), ('011_gear_delivery.sql'), ('012_quotes.sql'), ('013_listing_paused.sql'), ('014_enquiries.sql') on conflict do nothing;
 
 -- ---------- security on Supabase ----------
 -- Utsella's server talks to the database directly. Supabase's public Data API must not
