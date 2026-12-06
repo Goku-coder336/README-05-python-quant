@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="260" font-family="Arial" font-size="12">
+<text x="10" y="18" font-size="14">Median wait in weeks: without vs with the engine (model)</text>
+<rect x="40" y="101.0" width="50" height="119.0" fill="#9aa5b1"/>
+<text x="65.0" y="95.0" text-anchor="middle">7.0</text>
+<rect x="96" y="118.0" width="50" height="102.0" fill="#1f6feb"/>
+<text x="121.0" y="112.0" text-anchor="middle">6.0</text>
+<text x="93" y="238" text-anchor="middle">low</text>
+<rect x="200" y="67.0" width="50" height="153.0" fill="#9aa5b1"/>
+<text x="225.0" y="61.0" text-anchor="middle">9.0</text>
+<rect x="256" y="101.0" width="50" height="119.0" fill="#1f6feb"/>
+<text x="281.0" y="95.0" text-anchor="middle">7.0</text>
+<text x="253" y="238" text-anchor="middle">middle</text>
+<rect x="360" y="50.0" width="50" height="170.0" fill="#9aa5b1"/>
+<text x="385.0" y="44.0" text-anchor="middle">10.0</text>
+<rect x="416" y="101.0" width="50" height="119.0" fill="#1f6feb"/>
+<text x="441.0" y="95.0" text-anchor="middle">7.0</text>
+<text x="413" y="238" text-anchor="middle">high</text>
+<rect x="360" y="30" width="12" height="12" fill="#9aa5b1"/><text x="378" y="40">without engine</text>
+<rect x="360" y="48" width="12" height="12" fill="#1f6feb"/><text x="378" y="58">with engine</text>
+<text x="10" y="256" font-size="10">Example assumptions, not real service data. See RESULTS.md.</text></svg>
