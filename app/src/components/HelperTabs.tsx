@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { ChatAssistant } from "@/components/ChatAssistant";
 import { helperAsk, helperPlan, type HelperAnswer } from "@/app/actions";
 
 type Opt = { id: string; name: string };
@@ -29,7 +30,7 @@ function Cards({ a }: { a: HelperAnswer }) {
   );
 }
 
-export function HelperTabs({ cities, categories, traditions, today }: { cities: Opt[]; categories: Opt[]; traditions: Opt[]; today: string }) {
+export function HelperTabs({ cities, categories, traditions, today, aiEnabled }: { cities: Opt[]; categories: Opt[]; traditions: Opt[]; today: string; aiEnabled: boolean }) {
   const [tab, setTab] = useState<"ask" | "plan">("ask");
   const kochi = cities.find(c => c.name === "Kochi")?.id ?? cities[0]?.id ?? "";
   const [cityId, setCityId] = useState(kochi);
@@ -56,7 +57,7 @@ export function HelperTabs({ cities, categories, traditions, today }: { cities: 
         <button role="tab" aria-selected={tab === "plan"} className={tab === "plan" ? "chip chip-on" : "chip"} onClick={() => switchTab("plan")}>Plan with the helper</button>
       </div>
 
-      {tab === "ask" ? (
+      {tab === "ask" && aiEnabled ? <ChatAssistant /> : tab === "ask" ? (
         <div className="card mt-4 p-4 md:p-6">
           <div className="grid gap-3 sm:grid-cols-2">
             {citySel}

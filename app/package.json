@@ -14,6 +14,7 @@
     "db:build-setup": "node scripts/build-supabase-setup.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@phosphor-icons/react": "2.1.7",
     "next": "^15.5.29",
     "pg": "^8.16.0",
