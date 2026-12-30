@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Why do we yawn?</title>
+<script src="assets/gsap.min.js"></script>
+<script src="art.js"></script>
+<style>
+  @font-face { font-family: "Kalam"; font-weight: 700; src: url("assets/fonts/kalam-latin-700-normal.woff2") format("woff2"); }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #FAF8F3; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #FAF8F3; font-family: "Kalam"; font-weight: 700; color: #1b1b1b; }
+  #art { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  .cap { position: absolute; left: 120px; top: 352px; width: 768px; height: 270px; line-height: 1.12; text-align: center; }
+  .cap p { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-wrap: balance; }
+  .cap span { display: inline-block; opacity: 0; }
+  #ai { position: absolute; left: 384px; top: 292px; width: 240px; height: 50px; border: 4px solid #1b1b1b; border-radius: 25px; background: #FAF8F3; font-size: 30px; line-height: 46px; text-align: center; }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1080" data-height="1920">
+      <svg id="art" viewBox="0 0 1080 1920" data-layout-ignore></svg>
+      <!--CAPS-->
+      <div id="cap0" class="clip cap" data-start="0" data-duration="2.95" data-track-index="2" style="font-size:96px"><p><span id="w0">Why</span> <span id="w1">do</span> <span id="w2">we</span> <span id="w3">yawn?</span></p></div>
+      <div id="cap1" class="clip cap" data-start="3.47" data-duration="2.13" data-track-index="2" style="font-size:96px"><p><span id="w4">Yawning</span> <span id="w5">is</span> <span id="w6">contagious.</span></p></div>
+      <div id="cap2" class="clip cap" data-start="5.86" data-duration="2.59" data-track-index="2" style="font-size:96px"><p><span id="w7">You</span> <span id="w8">see</span> <span id="w9">one,</span> <span id="w10">you</span> <span id="w11">do</span> <span id="w12">one.</span></p></div>
+      <div id="cap3" class="clip cap" data-start="9.37" data-duration="0.93" data-track-index="2" style="font-size:96px"><p><span id="w13">One</span> <span id="w14">theory</span> <span id="w15">is</span> <span id="w16">that</span></p></div>
+      <div id="cap4" class="clip cap" data-start="10.27" data-duration="2.43" data-track-index="2" style="font-size:96px"><p><span id="w17">yawning</span> <span id="w18">helps</span> <span id="w19">cool</span> <span id="w20">the</span> <span id="w21">brain.</span></p></div>
+      <div id="cap5" class="clip cap" data-start="13.2" data-duration="2.7" data-track-index="2" style="font-size:96px"><p><span id="w22">Scientists</span> <span id="w23">still</span> <span id="w24">debate</span> <span id="w25">it.</span></p></div>
+      <div id="cap6" class="clip cap" data-start="21.12" data-duration="1.78" data-track-index="2" style="font-size:96px"><p><span id="w26">Scientists</span> <span id="w27">still</span> <span id="w28">don't</span> <span id="w29">agree.</span></p></div>
+      <div id="cap7" class="clip cap" data-start="22.95" data-duration="2.05" data-track-index="2" style="font-size:104px"><p><span id="w30">Follow</span> <span id="w31">for</span> <span id="w32">more.</span></p></div>
+      <!--/CAPS-->
+      <div id="ai" class="clip" data-start="0" data-duration="25" data-track-index="3">AI-generated</div>
+
+      <audio id="vo" src="assets/vo.wav" data-start="0" data-duration="25" data-track-index="10" data-volume="1"></audio>
+      <audio id="music" src="assets/music.mp3" data-start="0" data-duration="25" data-track-index="11" data-volume="0.16" data-fade-in="0.3" data-fade-out="1.2"></audio>
+      <audio id="tick1" src="assets/tick.mp3" data-start="0" data-duration="3" data-track-index="12" data-volume="0.3"></audio>
+      <audio id="yawn1" src="assets/yawn.mp3" data-start="2.35" data-duration="2.3" data-track-index="13" data-volume="0.16" data-fade-out="0.4"></audio>
+      <audio id="yawn2" src="assets/yawn.mp3" data-start="7.45" data-duration="1.5" data-track-index="12" data-volume="0.2" data-playback-rate="1.12" data-fade-out="0.3"></audio>
+      <audio id="whoosh1" src="assets/whoosh.mp3" data-start="8.35" data-duration="1.5" data-track-index="13" data-volume="0.35"></audio>
+      <audio id="whoosh2" src="assets/whoosh.mp3" data-start="10.8" data-duration="1.5" data-track-index="12" data-volume="0.25"></audio>
+      <audio id="pop1" src="assets/pop.mp3" data-start="13.15" data-duration="0.5" data-track-index="12" data-volume="0.4"></audio>
+      <audio id="pop2" src="assets/pop.mp3" data-start="14.2" data-duration="0.5" data-track-index="12" data-volume="0.4"></audio>
+      <audio id="yawn3" src="assets/yawn.mp3" data-start="16.4" data-duration="2.6" data-track-index="12" data-volume="0.6"></audio>
+      <audio id="yawns" src="assets/yawns.mp3" data-start="17.45" data-duration="3.5" data-track-index="13" data-volume="0.7"></audio>
+  </div>
+  <script>
+    const WORDS = /*WORDS*/[["#w0", 0.27, 0.52], ["#w1", 0.49, 0.66], ["#w2", 0.63, 0.8], ["#w3", 0.77, 1.35], ["#w4", 3.49, 3.94], ["#w5", 3.91, 4.12], ["#w6", 4.09, 4.85], ["#w7", 5.88, 6.15], ["#w8", 6.12, 6.35], ["#w9", 6.32, 6.84], ["#w10", 6.81, 6.95], ["#w11", 6.92, 7.13], ["#w12", 7.1, 7.68], ["#w13", 9.39, 9.56], ["#w14", 9.53, 9.84], ["#w15", 9.81, 10.16], ["#w16", 10.13, 10.57], ["#w17", 10.29, 10.84], ["#w18", 10.81, 11.08], ["#w19", 11.05, 11.36], ["#w20", 11.33, 11.54], ["#w21", 11.51, 12.15], ["#w22", 13.22, 13.72], ["#w23", 13.69, 14.16], ["#w24", 14.13, 14.48], ["#w25", 14.45, 15.29], ["#w26", 21.14, 21.58], ["#w27", 21.55, 22.02], ["#w28", 21.99, 22.26], ["#w29", 22.23, 22.83], ["#w30", 22.97, 23.3], ["#w31", 23.27, 23.54], ["#w32", 23.51, 24.07]]/*END*/;
+    const tl = gsap.timeline({ paused: true });
+    const svg = document.getElementById("art");
+    // A setter-driven tween: the art redraws whenever the timeline is sought.
+    const film = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; window.drawArt(svg, v); } };
+    film.t = 0;
+    tl.fromTo(film, { t: 0 }, { t: 25, duration: 25, ease: "none" }, 0);
+    for (const [id, a, b] of WORDS) {
+      tl.fromTo(id, { opacity: 0, y: 18, color: "#1F5EFF" }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, a);
+      tl.to(id, { color: "#1b1b1b", duration: 0.1 }, b);
+    }
+    window.__timelines = window.__timelines || {};
+    window.__timelines["main"] = tl;
+  </script>
+</body>
+</html>
