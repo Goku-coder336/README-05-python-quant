@@ -137,7 +137,7 @@ const tableTop = (y, c = "#6B3A1E") => poly([[-60, y], [1140, y], [1140, y + 52]
 function film(shots, dur) {
   return (svg, t) => { T = t; boil = Math.floor(t * 7 + 1e-6) % 50; n = 0; uid = 0; let i = shots.length - 1; while (i && t < shots[i][0]) i--; const a = shots[i][0], b = i + 1 < shots.length ? shots[i + 1][0] : dur; svg.innerHTML = DEFS + shots[i][1](t, a, b, clamp((t - a) / (b - a))); };
 }
-const CUE = {"b1": 0.5, "b2": 3.1, "b3": 6.15, "b4": 8.6, "b5": 10.25, "b6": 11.9, "b7": 13.5, "b8": 14.8, "b9": 17.75, "b10": 19.4, "b11": 22.5, "b12": 25.95, "b13": 29.7}, DUR = 31.5;
+const CUE = {"b1": 0.5, "b2": 3.1, "b3": 6.15, "b4": 8.6, "b5": 10.25, "b6": 11.9, "b7": 13.5, "b8": 14.8, "b9": 17.75, "b10": 19.4, "b11": 22.5, "b12": 26.75, "b13": 29.7}, DUR = 31.5;
 const street = (t, flash) => bg(flash ? PAPER : "#1B2F66") + (flash ? "" : ell(190, 660, 86, 86, "#F3E7C2") + ell(225, 640, 80, 80, "#1B2F66")) + city(flash ? INK : "#0C1024", flash ? PAPER : AMBER) + rect(-100, 1330, 1300, 800, INK);
 const SHOTS = [
   [0, (t, a, b, u) => { // rain-soaked street
