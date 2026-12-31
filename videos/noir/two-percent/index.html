@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Two Percent</title>
+<script src="assets/gsap.min.js"></script>
+<script src="art.js"></script>
+<style>
+  @font-face { font-family: "Bangers"; font-weight: 400; src: url("assets/bangers-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Comic Neue"; font-weight: 700; src: url("assets/comic-neue-latin-700-normal.woff2") format("woff2"); }
+  * { margin: 0; box-sizing: border-box; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #07070D; }
+  #art { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  .cap { position: absolute; left: 124px; top: 280px; width: 760px; height: 260px; text-align: center; font: 700 70px/1.12 "Comic Neue"; }
+  .cap p { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; width: max-content; max-width: 756px; padding: 16px 34px 18px; text-wrap: balance; color: #07070D; border: 8px solid #07070D; }
+  .nar p { background: #FFC64D; box-shadow: 12px 12px 0 #07070D; }
+  .say p { background: #FFFFFF; border-radius: 48px; }
+  .cap span { display: inline-block; opacity: 0; }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="31.5" data-width="1080" data-height="1920">
+    <svg id="art" viewBox="0 0 1080 1920" data-layout-ignore></svg>
+    <div id="cap-p1" class="clip cap nar" data-start="0.67" data-duration="2.25" data-track-index="2"><p><span id="w1">She</span> <span id="w2">had</span> <span id="w3">two</span> <span id="w4">percent</span> <span id="w5">left.</span></p></div>
+    <div id="cap-p2" class="clip cap say" data-start="3.82" data-duration="2.72" data-track-index="2"><p><span id="w6">Tell</span> <span id="w7">my</span> <span id="w8">apps...</span> <span id="w9">I</span> <span id="w10">love</span> <span id="w11">them.</span></p></div>
+    <div id="cap-p3" class="clip cap nar" data-start="6.52" data-duration="2.16" data-track-index="2"><p><span id="w12">Stay</span> <span id="w13">with</span> <span id="w14">me,</span> <span id="w15">kid.</span></p></div>
+    <div id="cap-p4" class="clip cap nar" data-start="8.87" data-duration="2.82" data-track-index="2"><p><span id="w16">The</span> <span id="w17">drawer</span> <span id="w18">had</span> <span id="w19">every</span> <span id="w20">cable</span> <span id="w21">ever</span> <span id="w22">made.</span></p></div>
+    <div id="cap-p5" class="clip cap nar" data-start="11.67" data-duration="1.67" data-track-index="2"><p><span id="w23">Except</span> <span id="w24">mine.</span></p></div>
+    <div id="cap-p6" class="clip cap nar" data-start="13.32" data-duration="1.56" data-track-index="2"><p><span id="w25">Finally.</span></p></div>
+    <div id="cap-p7" class="clip cap nar" data-start="15.32" data-duration="1.61" data-track-index="2"><p><span id="w26">Wrong</span> <span id="w27">way.</span></p></div>
+    <div id="cap-p8" class="clip cap nar" data-start="17.37" data-duration="1.74" data-track-index="2"><p><span id="w28">Still</span> <span id="w29">wrong.</span></p></div>
+    <div id="cap-p9" class="clip cap nar" data-start="19.67" data-duration="2.17" data-track-index="2"><p><span id="w30">It</span> <span id="w31">was</span> <span id="w32">right</span> <span id="w33">the</span> <span id="w34">first</span> <span id="w35">time.</span></p></div>
+    <div id="cap-p10" class="clip cap nar" data-start="21.82" data-duration="2.07" data-track-index="2"><p><span id="w36">She</span> <span id="w37">was</span> <span id="w38">going</span> <span id="w39">to</span> <span id="w40">make</span> <span id="w41">it.</span></p></div>
+    <div id="cap-p11" class="clip cap nar" data-start="23.92" data-duration="2.22" data-track-index="2"><p><span id="w42">Then</span> <span id="w43">I</span> <span id="w44">saw</span> <span id="w45">the</span> <span id="w46">switch.</span></p></div>
+    <div id="cap-p12" class="clip cap nar" data-start="26.12" data-duration="1.7" data-track-index="2"><p><span id="w47">It</span> <span id="w48">was</span> <span id="w49">off.</span></p></div>
+    <div id="cap-p13" class="clip cap say" data-start="27.87" data-duration="1.56" data-track-index="2"><p><span id="w50">Seriously?</span></p></div>
+    <audio id="vo-p1" src="assets/p1.mp3" data-start="0.75" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p2" src="assets/p2.mp3" data-start="3.9" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p3" src="assets/p3.mp3" data-start="6.6" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p4" src="assets/p4.mp3" data-start="8.95" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p5" src="assets/p5.mp3" data-start="11.75" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p6" src="assets/p6.mp3" data-start="13.4" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p7" src="assets/p7.mp3" data-start="15.4" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p8" src="assets/p8.mp3" data-start="17.45" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p9" src="assets/p9.mp3" data-start="19.75" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p10" src="assets/p10.mp3" data-start="21.9" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p11" src="assets/p11.mp3" data-start="24.0" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p12" src="assets/p12.mp3" data-start="26.2" data-track-index="10" data-volume="1"></audio>
+    <audio id="vo-p13" src="assets/p13.mp3" data-start="27.95" data-track-index="10" data-volume="1"></audio>
+    <audio id="fx0-beep" src="assets/beep.mp3" data-start="0.05" data-duration="1" data-track-index="12" data-volume="0.3" data-fade-out="0.15"></audio>
+    <audio id="fx1-rain" src="assets/rain.mp3" data-start="0" data-duration="3.6" data-track-index="13" data-volume="0.25" data-fade-out="0.15"></audio>
+    <audio id="fx2-rain" src="assets/rain.mp3" data-start="6.4" data-duration="2" data-track-index="12" data-volume="0.35" data-fade-out="0.15"></audio>
+    <audio id="fx3-thunder" src="assets/thunder.mp3" data-start="7.98" data-duration="2.4" data-track-index="13" data-volume="0.35" data-fade-out="0.15"></audio>
+    <audio id="fx4-drawer" src="assets/drawer.mp3" data-start="8.45" data-duration="1.8" data-track-index="12" data-volume="0.5" data-fade-out="0.15"></audio>
+    <audio id="fx5-clunk" src="assets/clunk.mp3" data-start="14.95" data-duration="0.6" data-track-index="12" data-volume="2.6" data-fade-out="0.15"></audio>
+    <audio id="fx6-clunk" src="assets/clunk.mp3" data-start="17.05" data-duration="0.6" data-track-index="12" data-volume="2.6" data-fade-out="0.15"></audio>
+    <audio id="fx7-click" src="assets/click.mp3" data-start="19.3" data-duration="0.6" data-track-index="12" data-volume="2.2" data-fade-out="0.15"></audio>
+    <audio id="fx8-sting" src="assets/sting.mp3" data-start="25.6" data-duration="2.2" data-track-index="12" data-volume="0.36" data-fade-out="0.15"></audio>
+    <audio id="fx9-down" src="assets/down.mp3" data-start="28.95" data-duration="1.6" data-track-index="12" data-volume="0.3" data-fade-out="0.15"></audio>
+    <audio id="fx10-rain" src="assets/rain.mp3" data-start="27.6" data-duration="3.9" data-track-index="13" data-volume="0.35" data-fade-out="0.15"></audio>
+    <audio id="fx11-slam" src="assets/slam.mp3" data-start="29.97" data-duration="0.8" data-track-index="14" data-volume="0.9" data-fade-out="0.15"></audio>
+    <audio id="music" src="assets/music2.mp3" data-start="0" data-duration="31.5" data-track-index="11" data-volume="0.17" data-fade-out="1"></audio>
+    <span style="font-family: Bangers; position: absolute; opacity: 0" data-layout-ignore aria-hidden="true">.</span>
+  </div>
+  <script>
+    const WORDS = [["#w1", 0.72, 0.99], ["#w2", 0.96, 1.18], ["#w3", 1.15, 1.44], ["#w4", 1.41, 1.91], ["#w5", 1.88, 2.5], ["#w6", 3.87, 4.16], ["#w7", 4.12, 4.29], ["#w8", 4.26, 5.12], ["#w9", 5.09, 5.26], ["#w10", 5.23, 5.46], ["#w11", 5.43, 6.11], ["#w12", 6.57, 6.98], ["#w13", 6.95, 7.24], ["#w14", 7.21, 7.48], ["#w15", 7.45, 8.25], ["#w16", 8.92, 9.15], ["#w17", 9.12, 9.55], ["#w18", 9.52, 9.75], ["#w19", 9.72, 10.01], ["#w20", 9.98, 10.39], ["#w21", 10.36, 10.62], ["#w22", 10.59, 11.48], ["#w23", 11.72, 12.25], ["#w24", 12.22, 12.98], ["#w25", 13.37, 14.45], ["#w26", 15.37, 15.83], ["#w27", 15.8, 16.5], ["#w28", 17.42, 17.89], ["#w29", 17.86, 18.68], ["#w30", 19.72, 19.96], ["#w31", 19.93, 20.17], ["#w32", 20.14, 20.5], ["#w33", 20.47, 20.66], ["#w34", 20.63, 20.96], ["#w35", 20.93, 21.59], ["#w36", 21.87, 22.12], ["#w37", 22.09, 22.29], ["#w38", 22.26, 22.53], ["#w39", 22.5, 22.65], ["#w40", 22.62, 22.91], ["#w41", 22.88, 23.46], ["#w42", 23.97, 24.31], ["#w43", 24.28, 24.43], ["#w44", 24.4, 24.72], ["#w45", 24.69, 24.86], ["#w46", 24.83, 25.79], ["#w47", 26.17, 26.42], ["#w48", 26.39, 26.63], ["#w49", 26.6, 27.39], ["#w50", 27.92, 29.0]];
+    const tl = gsap.timeline({ paused: true }), svg = document.getElementById("art");
+    // A setter-driven tween: the art redraws whenever the timeline is sought.
+    const film = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; window.drawArt(svg, v); } };
+    film.t = 0;
+    tl.fromTo(film, { t: 0 }, { t: 31.5, duration: 31.5, ease: "none" }, 0);
+    for (const [id, a, b] of WORDS) {
+      tl.fromTo(id, { opacity: 0, scale: 1.35, color: "#B3121A" }, { opacity: 1, scale: 1, duration: 0.1, ease: "power2.out" }, a);
+      tl.to(id, { color: "#07070D", duration: 0.08 }, b);
+    }
+    window.__timelines = window.__timelines || {};
+    window.__timelines["main"] = tl;
+  </script>
+</body>
+</html>
